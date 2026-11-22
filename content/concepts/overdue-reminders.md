@@ -66,6 +66,12 @@ Example with the default steps and an invoice due on 1 November:
 | 8 November | 7 | The 7-day step is sent |
 | 15 November | 14 | The 14-day step is sent |
 
+## Invoices that were already overdue
+
+The cut-off leaves a gap: invoices that had passed a step before you turned the reminders on are not chased. [Send the reminder backlog](/api-reference/companies/overdue-reminders-backlog) covers them on request. It emails each client once, listing all of that client's overdue invoices that missed a step, and marks them so they are not sent again. Call it with `"dryRun": true` first to see how many clients and invoices it reaches.
+
+In the web app the button is in the company's reminder settings, under "Restante mai vechi". It shows the clients and amounts before anything is sent.
+
 ## Which invoices get a reminder
 
 An invoice gets a reminder when all of these are true:

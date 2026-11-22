@@ -7,6 +7,13 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-11-22 — Reamintiri pentru restanțele mai vechi
+
+### Added
+
+- **Reminder backlog.** `POST /api/v1/companies/{uuid}/overdue-reminders/backlog` counts (`"dryRun": true`) or emails the overdue invoices that passed a reminder step before the daily run could send it, for example because the reminders were off at the time. Each client gets one email listing all of their backlog invoices, and the invoices are marked so a second call sends nothing for them. Nothing is sent unless the call is made. See [Send the reminder backlog](/api-reference/companies/overdue-reminders-backlog).
+- **MCP.** New tool `companies_overdue_reminders_backlog`, a dry run by default.
+
 ## 2026-11-20 — Reamintiri automate de plată, import de încasări și XML e-Factura
 
 ### Added
