@@ -7,7 +7,7 @@ endpoint: /api/v1/proforma-invoices
 
 # List Proforma Invoices
 
-Retrieves a paginated list of proforma invoices for the company. Supports filtering by status, issue date range and search across the proforma number and client name.
+Retrieves a paginated list of proforma invoices for the company. Supports filtering by status, issue date range and search across the proforma number and the client.
 
 ## Headers
 
@@ -22,7 +22,7 @@ Retrieves a paginated list of proforma invoices for the company. Supports filter
 |------|------|----------|-------------|
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, max: 20; larger values are reduced to 20) |
-| `search` | string | No | Search term for the proforma number or client name |
+| `search` | string | No | Words in any order, matched against the number and the client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `status` | string | No | Filter by status: `draft`, `sent`, `accepted`, `rejected`, `converted`, `cancelled`, `expired` |
 | `dateFrom` | string | No | Issue date from, inclusive (YYYY-MM-DD) |
 | `dateTo` | string | No | Issue date to, inclusive (YYYY-MM-DD) |

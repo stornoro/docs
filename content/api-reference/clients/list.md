@@ -26,7 +26,7 @@ GET /api/v1/clients
 |-----------|------|----------|-------------|
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, maximum: 20) |
-| `search` | string | No | Matches name, CUI, CNP, email, ID number or VAT code |
+| `search` | string | No | Words in any order, matched against name, CUI, CNP, VAT code, email, ID number, registration number, client code and contact person. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `country` | string | No | Filter by country code |
 | `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity` or `name` |
 | `vatPayer` | string | No | `yes` or `no` |

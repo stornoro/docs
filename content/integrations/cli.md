@@ -313,6 +313,7 @@ Everything ANAF sends a company through Spațiul Privat Virtual, plus requests t
 | `dosare_stats` | Rental portfolio: properties, active and expiring contracts, monthly rent, expected vs declared rent per year |
 | `dosare_list` / `dosare_get` / `dosare_create` / `dosare_update` / `dosare_delete` / `dosare_attach` | Manage case files and what they group; the tenant is linked to the client / supplier with the same CUI or CNP (`clientId` / `supplierId` to set by hand, filter the list by them) |
 | `related_get` | Everything connected to one record (client, supplier, invoice, recurring invoice, declaration, SPV message or request, dosar), each item with its page — see [related records](/api-reference/related/overview) |
+| `search` | Search invoices, proforma invoices, clients, suppliers and products in one call, by words in any order and tax id. See [global search](/api-reference/search/overview) |
 | `dosare_annual_return` / `dosare_d212_prefill` / `dosare_d212_create` | The yearly Declarația unică dosar (25 May), the D212 prefilled from the rental contracts, the draft in the dosar |
 | `dosare_document` | Termination agreement or sworn statement prefilled from a rental dosar, then PDF |
 

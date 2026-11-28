@@ -130,7 +130,7 @@ Returns the invoices most recently synchronized from ANAF, newest first. Require
 | offset | integer | No | Entries to skip. Default 0 |
 | direction | string | No | `incoming` or `outgoing` |
 | status | string | No | Invoice status to filter by |
-| search | string | No | Matches the invoice number, the sender or receiver name, or the sender or receiver CIF |
+| search | string | No | Words in any order, matched against the invoice number and the sender or receiver name and CIF. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 
 ### Response
 

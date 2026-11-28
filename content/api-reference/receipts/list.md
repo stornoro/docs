@@ -22,7 +22,7 @@ Retrieves a paginated list of fiscal receipts (bonuri fiscale) for the authentic
 |------|------|----------|-------------|
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, maximum: 20; larger values are reduced to 20) |
-| `search` | string | No | Search term for receipt number, client name, customer name, or fiscal number |
+| `search` | string | No | Words in any order, matched against the number, customer name, customer CIF, fiscal number and the client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `status` | string | No | Filter by status: `draft`, `issued`, `invoiced`, `cancelled`. Send only these values |
 | `dateFrom` | string | No | Issue date on or after this date (YYYY-MM-DD) |
 | `dateTo` | string | No | Issue date on or before this date (YYYY-MM-DD) |

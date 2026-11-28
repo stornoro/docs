@@ -24,7 +24,7 @@ GET /api/v1/invoices
 |------|------|---------|-------------|
 | `page` | integer | 1 | Page number for pagination |
 | `limit` | integer | 10 | Number of items per page (max 20; larger values are reduced to 20) |
-| `search` | string | - | Search term for invoice number or client name |
+| `search` | string | - | Words in any order, matched against the number, sender and receiver name and CIF, and the linked client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `status` | string | - | Filter by document status (see the values below). An unknown value is not rejected cleanly and returns `500` |
 | `direction` | string | - | Filter by direction: `incoming` or `outgoing` |
 | `from` | string | - | Start date filter (ISO 8601 format: YYYY-MM-DD) |

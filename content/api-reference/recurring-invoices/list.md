@@ -26,7 +26,7 @@ GET /api/v1/recurring-invoices
 |-----------|------|----------|-------------|
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, values above 20 are reduced to 20) |
-| `search` | string | No | Search term matched against the reference and the client name |
+| `search` | string | No | Words in any order, matched against the reference and the client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `isActive` | boolean | No | Filter by active status (`true` or `false`) |
 | `frequency` | string | No | One of `once`, `weekly`, `monthly`, `bimonthly`, `quarterly`, `semi_annually`, `yearly` |
 
