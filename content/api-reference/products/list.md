@@ -26,7 +26,7 @@ GET /api/v1/products
 |-----------|------|----------|-------------|
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, maximum: 20) |
-| `search` | string | No | Matches name or code |
+| `search` | string | No | Words in any order, matched against name and code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `sort` | string | No | `recent` (default), `name`, `priceHigh` or `priceLow` |
 | `type` | string | No | `product` or `service` |
 | `status` | string | No | `active` or `inactive` |

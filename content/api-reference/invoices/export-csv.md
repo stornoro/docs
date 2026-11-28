@@ -22,7 +22,7 @@ GET /api/v1/invoices/export/csv
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
-| `search` | string | - | Search term for invoice number, client name, sender or receiver name |
+| `search` | string | - | Words in any order, matched against the number, sender and receiver name and CIF, and the linked client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `direction` | string | - | Filter by direction: `incoming` or `outgoing` |
 | `type` | string | - | Filter by document type: `invoice`, `credit_note` or `proforma` |
 | `dateFrom` | string | - | Start of the issue date range (YYYY-MM-DD). `from` is accepted as an alias |

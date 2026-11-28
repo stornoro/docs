@@ -22,7 +22,7 @@ Retrieves a paginated list of delivery notes for the authenticated company. Deli
 |------|------|----------|-------------|
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, maximum: 20; larger values are clamped to 20) |
-| `search` | string | No | Search term for delivery note number or client name |
+| `search` | string | No | Words in any order, matched against the number and the client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `status` | string | No | Filter by status: `draft`, `issued`, `converted`, `cancelled` |
 | `dateFrom` | string | No | Issue date from (YYYY-MM-DD) |
 | `dateTo` | string | No | Issue date up to (YYYY-MM-DD) |

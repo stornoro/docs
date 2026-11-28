@@ -7,6 +7,24 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-11-28 — Căutare după client, CUI și nume, căutare globală
+
+### Added
+
+- **Global search.** `GET /api/v1/search?q=` looks through invoices, proforma invoices, clients, suppliers and products of a company in one request and returns the first matches of each kind with a title, a subtitle, the status, the date and the page of the record. `types` narrows the kinds and `limit` sets the results per kind (default 5, at most 20). A kind the caller may not read is left out. See [Global search](/api-reference/search/overview).
+- **Web app: records in Cmd+K.** The palette shows matching invoices, proformas, clients, suppliers and products as you type and opens the record on select.
+- **MCP.** New tool `search`.
+
+### Changed
+
+- **The `search` parameter of every list matches word by word.** The text is split into words and a row matches when every word appears in one of the searched columns, so the order does not matter and a name can be combined with a tax id (`exemplu 12345678`). A tax id typed as `RO12345678` or `RO 12345678` is searched as its digits. Spaces around the text are ignored. See [how text is matched](/api-reference/search/overview#how-text-is-matched).
+- **More columns are searched.** Invoices, proforma invoices, delivery notes, receipts and recurring invoices also look at the linked client's CUI, CNP and VAT code. Clients also match by registration number, client code and contact person, suppliers by email and registration number.
+
+### Fixed
+
+- **Web app: searching the invoice list looked only at the current month.** The list opens on the current month and the search kept that period, so an invoice of the same client from another month did not appear. Typing a search now looks at every period, and clearing it brings the month back. A period you picked yourself stays.
+- **`%` and `_` in a search matched any text.** `search=%` returned every record. Both characters now match as typed.
+
 ## 2026-11-22 — Reamintiri pentru restanțele mai vechi
 
 ### Added
