@@ -7,6 +7,17 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-11-29 — Rezumate pe client, furnizor, factură și cheltuieli lunare
+
+### Added
+
+- **Client insights.** `GET /api/v1/clients/{uuid}/insights` returns how a client pays (average days late, null below 5 fully paid invoices), its net sales and share of the company's sales over the last 12 months, the monthly series and the top items. See [Client insights](/api-reference/insights/client).
+- **Supplier insights.** `GET /api/v1/suppliers/{uuid}/insights` returns purchases and their share, this month against last month, the open invoices to pay, the top items, the item whose unit price rose the most, and the months a recurring service was missing or billed twice. See [Supplier insights](/api-reference/insights/supplier).
+- **Invoice insights.** `GET /api/v1/invoices/{uuid}/insights` compares an invoice with the partner's usual one (the median of earlier invoices, needs 5). An issued invoice also gets the expected payment date and the client's open balance. A received invoice also gets its lines, the unit price changes against the previous month and the other invoices due in the same week. See [Invoice insights](/api-reference/insights/invoice).
+- **Expenses report.** `GET /api/v1/reports/expenses?month=YYYY-MM` returns the month's purchases against the previous month and the same month last year, the largest suppliers and items, and the increases worth a look. It needs `report.view` and a plan with reports (`402` with code `PLAN_LIMIT` otherwise); a bad month answers `422` with code `INVALID_MONTH`. See [Expenses report](/api-reference/insights/expenses).
+- **Item grouping.** Line descriptions that differ only by a date, a period or HTML leftovers count as one item, per supplier for received lines and per company for issued lines. The period is kept as data. See [how items are grouped](/api-reference/insights/overview#how-items-are-grouped).
+- **MCP.** New tools `clients_insights`, `suppliers_insights`, `invoices_insights` and `reports_expenses`.
+
 ## 2026-11-28 — Căutare după client, CUI și nume, căutare globală
 
 ### Added

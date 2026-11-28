@@ -136,7 +136,8 @@ Returns a page of invoices with summary information. Decimal amounts are strings
 | `limit` | integer | Items per page |
 | `currency` | string | Currency used for `totals` (the `currency` filter, else the company default) |
 | `distinctCurrencies` | array | Currencies used by the company's invoices |
-| `totals` | object | Sums over all matching invoices, cancelled ones excluded: `subtotal`, `vatTotal`, `total`, `receivable`, `payable` |
+| `totals` | object or null | Sums over all matching invoices, cancelled ones excluded: `subtotal`, `vatTotal`, `total`, `receivable`, `payable`. `null` when `totalCapped` is true |
+| `totalCapped` | boolean | True when the search text is too common to count in a [large company](/api-reference/search/overview#large-companies): `total` then stops at 1000 |
 
 The number of pages is `ceil(total / limit)`.
 
