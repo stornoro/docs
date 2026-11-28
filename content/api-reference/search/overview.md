@@ -83,3 +83,17 @@ The `search` parameter of the invoice, proforma invoice, delivery note, receipt,
 | Clients | name, CUI, CNP, VAT code, email, ID number, registration number, client code, contact person |
 | Suppliers | name, CIF, VAT code, email, registration number |
 | Products | name, code |
+
+## Large companies
+
+A company with 20,000 invoices or more has its invoice list and the `invoices` group of this endpoint searched through indexes, because scanning that many invoices for a text takes seconds. Each word is matched against:
+
+- the clients and suppliers it appears in (name, CUI, CNP, VAT code), then their invoices;
+- invoice numbers that start or end with it (`FACT00` and `0042` both find `FACT0042`);
+- the tax ids written on the invoice that start with it, when the word is all digits.
+
+Two things are not found this way: a word from the middle of an invoice number, and a name on an invoice that has no linked client or supplier.
+
+A text that matches more than 300 clients or suppliers, such as `srl`, matches most invoices. The invoice list then returns the newest matches, stops counting at 1,000 (`"total": 1000, "totalCapped": true`) and returns `"totals": null`. Add a word, a tax id or a number to get an exact count and totals.
+
+Self-hosted instances can move the threshold with `INVOICE_SEARCH_INDEXED_FROM` (default `20000`, `0` searches every company through indexes).
