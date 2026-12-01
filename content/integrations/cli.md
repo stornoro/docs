@@ -315,6 +315,7 @@ Everything ANAF sends a company through Spațiul Privat Virtual, plus requests t
 | `related_get` | Everything connected to one record (client, supplier, invoice, recurring invoice, declaration, SPV message or request, dosar), each item with its page — see [related records](/api-reference/related/overview) |
 | `search` | Search invoices, proforma invoices, clients, suppliers and products in one call, by words in any order and tax id. See [global search](/api-reference/search/overview) |
 | `clients_insights` / `suppliers_insights` / `invoices_insights` / `reports_expenses` | Summaries over the last 12 months: how a client pays, what a supplier sells and what rose, how one invoice compares with the usual, and where the month's money went. See [insights](/api-reference/insights/overview) |
+| `reports_vs_normal` | Each supplier or client this month against its normal month, the new partners and the regular ones with nothing this month. See [month against normal](/api-reference/insights/vs-normal) |
 | `dosare_annual_return` / `dosare_d212_prefill` / `dosare_d212_create` | The yearly Declarația unică dosar (25 May), the D212 prefilled from the rental contracts, the draft in the dosar |
 | `dosare_document` | Termination agreement or sworn statement prefilled from a rental dosar, then PDF |
 

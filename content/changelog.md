@@ -7,6 +7,14 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-01 — Luna față de normal, pe furnizori și clienți
+
+### Added
+
+- **Month against normal.** `GET /api/v1/reports/vs-normal?type=supplier|client&month=YYYY-MM` compares each partner's net in a month with its normal month, which is the average of the months with invoices over the 12 months before. A month without invoices does not lower the average, so a partner billed once a quarter is compared with its usual invoice. The answer has the month total, up to 30 partners with their difference and percent change, the new partners, and up to 5 regular partners with nothing in that month. It needs `report.view` and a plan with reports (`402` with code `PLAN_LIMIT` otherwise); a bad type answers `422` with code `INVALID_TYPE`, a bad month `422` with code `INVALID_MONTH`. See [Month against normal](/api-reference/insights/vs-normal).
+- **MCP.** New tool `reports_vs_normal`.
+- **Dashboard top clients.** `GET /api/v1/dashboard/top-clients-revenue` and `GET /api/v1/dashboard/top-outstanding-clients` return `totalAmount`, the whole figure the listed clients are part of, so a share can be shown for each row.
+
 ## 2026-11-29 — Rezumate pe client, furnizor, factură și cheltuieli lunare
 
 ### Added

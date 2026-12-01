@@ -1,11 +1,11 @@
 ---
 title: Insights
-description: Summaries of a client, a supplier, one invoice and the month's purchases, read from monthly summary tables
+description: Summaries of a client, a supplier, one invoice, the month's purchases and the month against normal, read from monthly summary tables
 ---
 
 # Insights
 
-Insights answer questions an owner asks on a record: how late does this client pay, what do we buy from this supplier, is this invoice higher than usual, why did purchases grow this month. There are four endpoints.
+Insights answer questions an owner asks on a record: how late does this client pay, what do we buy from this supplier, is this invoice higher than usual, why did purchases grow this month, who cost more than usual. There are five endpoints.
 
 | Endpoint | Page | MCP tool |
 |---|---|---|
@@ -13,16 +13,17 @@ Insights answer questions an owner asks on a record: how late does this client p
 | `GET /api/v1/suppliers/{uuid}/insights` | [Supplier](/api-reference/insights/supplier) | `suppliers_insights` |
 | `GET /api/v1/invoices/{uuid}/insights` | [Invoice](/api-reference/insights/invoice) | `invoices_insights` |
 | `GET /api/v1/reports/expenses` | [Expenses report](/api-reference/insights/expenses) | `reports_expenses` |
+| `GET /api/v1/reports/vs-normal` | [Month against normal](/api-reference/insights/vs-normal) | `reports_vs_normal` |
 
-All four are read-only.
+All five are read-only.
 
 ## Which invoices count
 
-Issued invoices feed the client insights, received invoices feed the supplier insights and the expenses report. Drafts, cancelled invoices, rejected invoices, deleted invoices and proforma invoices are left out. An invoice counts in the month of its issue date.
+Issued invoices feed the client insights, received invoices feed the supplier insights and the expenses report. The month against normal report reads received invoices for `type=supplier` and issued invoices for `type=client`. Drafts, cancelled invoices, rejected invoices, deleted invoices and proforma invoices are left out. An invoice counts in the month of its issue date.
 
 ## The window
 
-Client and supplier insights cover the last 12 months by issue date, the current month included. `period` in the response gives the first and last month. `monthly` always has 12 entries, with `0.00` and `invoiceCount` 0 for a month without invoices. The expenses report uses the 12 months that end at the requested month.
+Client and supplier insights cover the last 12 months by issue date, the current month included. `period` in the response gives the first and last month. `monthly` always has 12 entries, with `0.00` and `invoiceCount` 0 for a month without invoices. The expenses report uses the 12 months that end at the requested month. The month against normal report compares the requested month with the 12 months before it.
 
 ## Amounts and percents
 
@@ -63,6 +64,6 @@ The summaries are updated a few seconds after an invoice is saved, deleted or ch
 |---|---|
 | Client, supplier | `client.view` and `invoice.view` |
 | Invoice | view access to that invoice |
-| Expenses | `report.view`, and a plan that includes reports |
+| Expenses, month against normal | `report.view`, and a plan that includes reports |
 
 A record from another company answers `404`.
