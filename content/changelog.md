@@ -7,6 +7,22 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-09 — Avize: totaluri pe PDF, e-Transport până la UIT
+
+### Fixed
+
+- **e-Transport ends with the UIT.** ANAF gives the UIT in the upload answer and confirms it on the status call. A delivery note accepted by ANAF now reaches `etransportStatus = ok` with `etransportUit` filled; before, it stayed `uploaded` and ended as `pending_timeout`.
+- **The reason ANAF gives for a refused upload** is stored in `etransportErrorMessage`.
+- **Partner without a tax id.** For national transport the notification declares the client's CUI, the CNP of a person, or `PF`.
+- **Delivery note PDF.** The PDF ends with subtotal, VAT and total. `hidePrices=true` now leaves prices and totals off; before, it hid nothing. `hideVat=true` ends the totals with the subtotal. See [Delivery note PDF](/api-reference/delivery-notes/pdf).
+- **Trial balance.** A month whose balance was deleted can be uploaded again. `POST /api/v1/balances/upload` used to answer `500`.
+
+### Changed
+
+- **`POST /api/v1/delivery-notes/{uuid}/submit-etransport` checks before queueing.** The business rules, the XML schema, Schematron and the ANAF token are checked during the call. A delivery note that fails is not queued: the answer is still `200` with the delivery note, with `etransportStatus` set to `validation_failed` or `upload_failed` and the reasons in `etransportErrorMessage`. Read `etransportStatus` from the answer. See [Submit to e-Transport](/api-reference/delivery-notes/submit-etransport).
+- **Weights must be above zero.** A line with net or gross weight 0 is refused by the e-Transport rules with a readable message, as ANAF's schema requires.
+- **Web and mobile app.** Creating a client with a CUI that already exists says that the existing client was kept.
+
 ## 2026-12-01 — Luna față de normal, pe furnizori și clienți
 
 ### Added
