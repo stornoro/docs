@@ -29,8 +29,10 @@ GET /api/v1/delivery-notes/{uuid}/pdf
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `hideVat` | boolean | No | Leave VAT amounts off the PDF (default: false) |
-| `hidePrices` | boolean | No | Leave prices off the PDF (default: false) |
+| `hideVat` | boolean | No | Leave VAT off the PDF: no VAT columns, and the totals end with the subtotal (default: false) |
+| `hidePrices` | boolean | No | Leave prices and totals off the PDF (default: false) |
+
+The PDF ends with the totals of the delivery note: subtotal, VAT and total.
 
 ## Request
 
