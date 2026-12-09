@@ -9,7 +9,11 @@ endpoint: /api/v1/delivery-notes/{uuid}/submit-etransport
 
 Submits an issued delivery note to Romania's ANAF e-Transport system to generate a TTN (Tracked Transport Number) declaration for domestic transport.
 
-The submission is asynchronous. The API call immediately sets `etransportStatus` to `pending` and dispatches a background job that validates the delivery note, generates the required XML, uploads it to ANAF, and polls for a UIT (Unique Identification of Transport). The status is updated as the job progresses.
+The call first checks what can be checked at once: the e-Transport business rules, the generated XML against ANAF's schema and Schematron, and that the company has a usable ANAF token. A delivery note that fails a check is not queued. The answer is still `200` with the delivery note, and the failure is in `etransportStatus` (`validation_failed` or `upload_failed`) and `etransportErrorMessage`.
+
+A delivery note that passes is queued with `etransportStatus = pending`. A background job uploads the XML to ANAF and polls for a UIT (Unique Identification of Transport). The status is updated as the job progresses.
+
+Always read `etransportStatus` from the answer. `200` means the request was handled, not that the notification left.
 
 ## Headers
 
@@ -47,7 +51,7 @@ const data = await response.json();
 
 ## Response
 
-Returns the delivery note with `etransportStatus = pending` and `etransportSubmittedAt` set to the current time. The object has the fields described in [Get delivery note](/api-reference/delivery-notes/get#response); the example is abridged:
+Returns the delivery note with `etransportSubmittedAt` set to the current time and `etransportStatus` set to `pending` when it was queued, or to `validation_failed` / `upload_failed` when it was stopped by a check. The object has the fields described in [Get delivery note](/api-reference/delivery-notes/get#response); the example is abridged:
 
 ```json
 {
@@ -72,24 +76,41 @@ Returns the delivery note with `etransportStatus = pending` and `etransportSubmi
 }
 ```
 
+A delivery note stopped by a check, same status code:
+
+```json
+{
+  "id": "950e8400-e29b-41d4-a716-446655440000",
+  "status": "issued",
+  "etransportStatus": "validation_failed",
+  "etransportSubmittedAt": "2026-02-18T14:35:00+00:00",
+  "etransportUit": null,
+  "etransportErrorMessage": "[BR-206] Linia 1: codul tarifar (codTarifar) este obligatoriu pentru aceasta operatiune.\n[BR-218] Linia 1: greutatea bruta (greutateBruta) este obligatorie."
+}
+```
+
+`etransportErrorMessage` holds one reason per line, each prefixed with the rule it broke (`[BR-xxx]` for a business rule, `[XSD]` for the schema).
+
 ## State Changes
 
 ### etransportStatus transitions
 
 | Transition | When |
 |------------|------|
-| `null` to `pending` | Immediately on successful API call |
+| `null` to `pending` | On the API call, when every check passed |
+| `null` to `validation_failed` | On the API call, when a business rule, the XML schema or Schematron refused the delivery note |
+| `null` to `upload_failed` | On the API call, when the company has no usable ANAF token |
 | `pending` to `uploaded` | The declaration was uploaded to ANAF |
 | `uploaded` to `ok` | ANAF accepted the declaration and returned a UIT |
 | `uploaded` to `nok` | ANAF rejected the declaration |
-| `pending` to `validation_failed` | Entity, XML schema or Schematron validation failed before upload |
-| `pending` to `upload_failed` | ANAF API error during upload |
+| `pending` to `validation_failed` | The same checks, run again by the background job, failed (the delivery note changed while it waited) |
+| `pending` to `upload_failed` | ANAF refused the upload; `etransportErrorMessage` holds ANAF's reason |
 | `uploaded` to `pending_timeout` | ANAF did not answer within the polling window |
 
 ### Fields updated
-- `etransportStatus` - set to `pending` on the synchronous response
+- `etransportStatus` - `pending`, `validation_failed` or `upload_failed` on the synchronous response
 - `etransportSubmittedAt` - set to the current time
-- `etransportErrorMessage` - cleared on submit, filled when a later step fails
+- `etransportErrorMessage` - cleared when the delivery note is queued, filled when a check or a later step fails
 - `etransportUit` - populated with the UIT string once ANAF returns `ok`
 
 ## Validation Rules
@@ -106,8 +127,12 @@ The delivery note needs all mandatory e-Transport fields before submission:
 - Declared transport date
 - Tariff codes (NC codes) on all lines
 - Gross weight per line
+- Net weight and value without VAT per line (all operations except DIN and DIE)
 
-If a required field is missing, the background job sets `etransportStatus` to `validation_failed` and does not contact ANAF.
+If a required field is missing, the answer carries `etransportStatus = validation_failed` with the reasons, and ANAF is not contacted. Call `POST /api/v1/delivery-notes/{uuid}/validate-etransport` beforehand to get the same list without changing the delivery note.
+
+### Partner fiscal code
+For national transport (operation type 30) the notification always carries the partner's fiscal code: the client's CUI, the CNP of a person, or `PF` when the client has neither.
 
 ### Re-submission
 A delivery note can be submitted again only when `etransportStatus` is empty, `validation_failed`, `upload_failed`, `nok` or `pending_timeout`. Any other status (`pending`, `uploaded`, `ok`) is refused with 422.
