@@ -28,7 +28,7 @@ GET /api/v1/admin/audit-logs
 | page | integer | No | Page number (default: 1) |
 | limit | integer | No | Items per page (default: 10, max: 20, larger values are clamped) |
 | search | string | No | Partial match on entity type, entity id or user email |
-| action | string | No | `create`, `update`, `delete` or `impersonate` |
+| action | string | No | `create`, `update`, `delete` or `impersonate`. Admin actions are also stored and can be filtered: `impersonate_stop`, `admin.reset_2fa`, `admin.revoke_sessions`, `admin.revoke_api_token`, `admin.send_password_reset` and `admin.update_organization` |
 | entityType | string | No | Entity short name, e.g. `Invoice`, `Client`, `Company`, `User` |
 | exclude | string | No | Comma-separated user emails to hide. Add the keyword `system` to also hide rows without a user (workers, webhooks, CLI). Example: `contact@example.com,system` |
 
