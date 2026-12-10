@@ -110,6 +110,8 @@ In development, the message queue and cache use the filesystem/database automati
 |----------|----------|---------|-------------|
 | `LICENSE_KEY` | No | — | License key for self-hosted instances. Without it the instance runs as the Community edition. Obtain from [Licensing](/concepts/licensing). |
 | `LICENSE_SERVER_URL` | No | `https://api.storno.ro` | License validation server URL |
+| `TELEMETRY_ENABLED` | No | `true` | Daily anonymous report to the Storno.ro SaaS (from 2.7.68). Set to `false` to send nothing and to stop storing usage events locally. See [Telemetry](/getting-started/telemetry#self-hosted-instances). |
+| `TELEMETRY_URL` | No | `https://api.storno.ro` | Server that receives the report |
 
 ---
 
