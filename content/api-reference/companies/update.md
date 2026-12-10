@@ -57,7 +57,7 @@ Updates a company. Only the fields present in the body change. The CIF cannot be
 | overdueReminderSteps | object[] \| null | No | The reminder steps, 1 to 5, each `{ days, subject, body }`. `null` restores the default steps (3, 7 and 14 days). See [Reminder steps](#reminder-steps) |
 | archiveEnabled | boolean | No | Enable automatic archiving |
 | archiveRetentionYears | integer | No | Years to retain archived data. `null` clears it |
-| enabledModules | string[] \| null | No | Array of enabled module keys for sidebar visibility. `null` = all enabled. Valid keys: `delivery_notes`, `receipts`, `proforma_invoices`, `recurring_invoices`, `reports`, `cash_register`, `efactura`, `spv_messages`. When all 8 keys are provided, the server stores `null`. |
+| enabledModules | string[] \| null | No | Array of enabled module keys for sidebar visibility. `null` = every module except `pos`. Valid keys: `delivery_notes`, `receipts`, `proforma_invoices`, `recurring_invoices`, `reports`, `cash_register`, `efactura`, `spv_messages`, `pos`. `pos` (the mobile point of sale) is off until listed. When the 8 keys other than `pos` are provided, the server stores `null`. To switch `pos` on while keeping the other modules, send all 9 keys. |
 
 ### Reminder steps
 

@@ -101,7 +101,9 @@ const company = await response.json();
 }
 ```
 
-The `enabledModules` field controls sidebar/menu visibility for optional modules. When `null`, all modules are visible (default). When set to an array, only those module keys appear in the navigation. Valid keys: `delivery_notes`, `receipts`, `proforma_invoices`, `recurring_invoices`, `reports`, `cash_register`, `efactura`, `spv_messages`.
+The `enabledModules` field controls sidebar/menu visibility for optional modules. When `null`, every module is visible except `pos`, which is off until a company turns it on (default). When set to an array, only the listed module keys appear in the navigation. Valid keys: `delivery_notes`, `receipts`, `proforma_invoices`, `recurring_invoices`, `reports`, `cash_register`, `efactura`, `spv_messages`, `pos`.
+
+`pos` is the point of sale tab of the mobile app. It is a separate module from `cash_register`, which only covers the cash register report and movements. Turn it on under Settings, Modules in the web app, or by sending `pos` in `enabledModules`. Companies that already had receipts created outside an import when `pos` became a module have it enabled.
 
 `overdueRemindersEnabled` says whether the automatic [overdue reminders](/concepts/overdue-reminders) are on. `overdueReminderSteps` always holds the steps in effect, sorted by `days`: the default steps (3, 7 and 14 days) when the company has set none. A `subject` or `body` of `null` means the default text.
 
