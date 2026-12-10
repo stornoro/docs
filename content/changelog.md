@@ -7,6 +7,21 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-10 — Admin: health, revenue and user security
+
+### Added
+
+- **Platform health.** `GET /api/v1/admin/health/summary`, `/health/anaf`, `/health/anaf/{companyId}`, `/health/queue` and `/health/failures` show broken ANAF tokens, stale syncs, rejected documents, the failed queue and failed webhooks, imports, backups and push sends across all customers. Read-only. See [Admin Health](/api-reference/admin/health).
+- **User file and security actions.** `GET /api/v1/admin/users/{id}` returns memberships, sign-in methods, 2FA, devices, API tokens, logins and recent audit rows. New routes reset 2FA, revoke sessions, revoke one API token and send a password reset, all audit-logged. `GET /api/v1/admin/users/export` downloads the filtered list as CSV. See [Admin User Security](/api-reference/admin/user-security).
+- **Organization changes.** `PATCH /api/v1/admin/organizations/{id}` accepts `plan`, `isActive` and `trialEndsAt` and answers with `warnings` (`stripe_managed`, `plan_not_effective`). The detail route adds usage, dunning, owner email and licence keys.
+- **MCP.** New tools `admin_health_summary`, `admin_health_anaf`, `admin_health_anaf_company`, `admin_health_queue`, `admin_health_failures`, `admin_user_get`, `admin_organization_get`, `admin_organization_update`, `admin_user_reset_2fa`, `admin_user_revoke_sessions`, `admin_user_revoke_api_token`, `admin_user_send_password_reset`, `admin_revenue` and `admin_metrics`.
+
+### Changed
+
+- **Admin lists.** `GET /api/v1/admin/users` takes `active`, `verified`, `role`, `sort` and `order` and returns each user's `organizations`. `GET /api/v1/admin/organizations` takes `plan`, `status`, `active`, `trial`, `sort` and `order` and returns owner email, invoice usage, subscription and dunning fields. `GET /api/v1/admin/email-log` takes `organizationId`.
+- **MRR.** `/revenue` and `/metrics` count only active subscriptions, with the yearly price divided by 12 and no discount. They add `trialing`, `trialPipelineMrr`, `pastDue`, `canceling`, `atRisk` and `mrrEstimatedCount`. See [Admin Revenue and Metrics](/api-reference/admin/revenue).
+- **Impersonation.** Starting and stopping (`POST /api/v1/admin/impersonation/stop`) are audit-logged, and audit rows written during impersonation carry `changes._impersonatedBy`.
+
 ## 2026-12-09 — Avize: totaluri pe PDF, e-Transport până la UIT
 
 ### Fixed

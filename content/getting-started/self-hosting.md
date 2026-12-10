@@ -79,8 +79,10 @@ docker compose exec backend php bin/console doctrine:migrations:version --add --
 docker compose exec backend php bin/console app:user:create \
   --email=admin@yourdomain.com \
   --password=your-password \
-  --admin
+  --super-admin
 ```
+
+`--super-admin` gives the user the platform admin area at `/admin` (organizations, users, revenue, logs). `--admin` alone opens nothing. See [Locked out of the admin area](#locked-out-of-the-admin-area) to give the role to an existing account.
 
 JWT keys are generated automatically on first startup — no manual step needed.
 
@@ -323,6 +325,17 @@ curl -X POST https://your-instance/api/v1/backup/import \
 ---
 
 ## Troubleshooting
+
+### Locked out of the admin area
+
+Grant the role to an existing account, or take it back with `--revoke`:
+
+```bash
+docker compose exec backend php bin/console app:user:promote admin@yourdomain.com
+docker compose exec backend php bin/console app:user:promote other@yourdomain.com --revoke
+```
+
+The command prints the roles before and after. It refuses to revoke the last active super admin. Reload the app after a grant.
 
 ### License validation fails
 

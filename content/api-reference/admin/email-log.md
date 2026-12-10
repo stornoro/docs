@@ -30,6 +30,7 @@ GET /api/v1/admin/email-log
 | category | string | No | Filter by email category (see categories below) |
 | recipientEmail | string | No | Partial match on recipient email |
 | userId | string | No | Filter by associated user UUID |
+| organizationId | string | No | Filter by organization UUID. It matches document emails sent from the organization's companies, and lifecycle emails that have no company when they were sent to a member of the organization. An invalid UUID answers `400` |
 | status | string | No | Filter by status: `sent`, `failed`, `delivered`, `bounced` |
 | dateFrom | string | No | Lower bound on `sentAt`, inclusive (e.g. `2026-05-01`) |
 | dateTo | string | No | Upper bound on `sentAt`, inclusive. A date without a time means midnight, so `2026-05-31` excludes that day. Use `2026-05-31T23:59:59` to include it |
