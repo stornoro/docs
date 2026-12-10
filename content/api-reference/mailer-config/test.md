@@ -61,7 +61,7 @@ When the message cannot be sent, the response is `200` with `success` set to `fa
 
 | Code | Description |
 |------|-------------|
-| `400` | Missing host or invalid from address, a host that is not allowed, or a `testEmail` outside the allowed addresses |
+| `400` | Missing host or invalid from address, a host that is not allowed, a `host` different from the saved one without `password`, or a `testEmail` outside the allowed addresses |
 | `401` | Missing or invalid authentication token |
 | `403` | Missing `settings.manage` permission, or plan is not Business |
 | `404` | Organization not found |

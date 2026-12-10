@@ -59,7 +59,7 @@ Removes the authenticator app (TOTP) and every backup code of the user. Passkeys
 POST /api/v1/admin/users/{id}/revoke-sessions
 ```
 
-Deletes every refresh token of the user, so no device can renew its login. Access tokens (JWT) that were already issued cannot be revoked and stay valid until they expire. API tokens and the password are not touched. Audit action: `admin.revoke_sessions`.
+Deletes every refresh token of the user and raises the user's session version, so no device can renew its login and access tokens (JWT) already issued are refused at once. Only a token issued before session versions existed stays valid until it expires. API tokens and the password are not touched. Audit action: `admin.revoke_sessions`.
 
 ### Response
 
@@ -75,7 +75,7 @@ Deletes every refresh token of the user, so no device can renew its login. Acces
 |-------|------|-------------|
 | refreshTokensRevoked | integer | Refresh tokens deleted |
 | jwtTtlSeconds | integer | Lifetime of an access token |
-| issuedJwtsValidUntil | string | The latest moment an access token issued before this call can still work |
+| issuedJwtsValidUntil | string | The latest moment an access token without a session version can still work |
 
 To lock an account out for good, combine this with deactivating the user (`POST /api/v1/admin/users/{id}/toggle-active`) and revoking the API tokens.
 

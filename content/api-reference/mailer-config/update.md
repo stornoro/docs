@@ -7,7 +7,7 @@ endpoint: /api/v1/mailer-config
 
 # Update Email Sender Configuration
 
-Creates or updates the organization's custom SMTP sender. Requires the **Business** plan; other plans return `403`. Once enabled, invoices, receipts, and delivery notes sent to clients go through this SMTP server from your own address. Omit `password` on update to keep the stored one.
+Creates or updates the organization's custom SMTP sender. Requires the **Business** plan; other plans return `403`. Once enabled, invoices, receipts, and delivery notes sent to clients go through this SMTP server from your own address. Omit `password` on update to keep the stored one, unless `host` changes: a new host needs the password sent again.
 
 ```
 PUT /api/v1/mailer-config
@@ -61,7 +61,7 @@ Returns the saved configuration (without the password). See [Get Email Sender Co
 
 | Code | Description |
 |------|-------------|
-| `400` | Missing host, invalid from address, invalid encryption, or missing password on create |
+| `400` | Missing host, invalid from address, invalid encryption, missing password on create, or a changed `host` without `password` |
 | `401` | Missing or invalid authentication token |
 | `403` | Missing `settings.manage` permission, or plan is not Business |
 | `404` | Organization not found |
