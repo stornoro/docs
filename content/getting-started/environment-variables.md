@@ -59,7 +59,8 @@ Complete reference for configuring a Storno.ro deployment. All variables are set
 | `AWS_DEFAULT_REGION` | No | `us-east-1` | AWS region for S3 |
 | `AWS_ACCESS_KEY_ID` | Yes | — | AWS IAM access key |
 | `AWS_SECRET_ACCESS_KEY` | Yes | — | AWS IAM secret key |
-| `STORAGE_ENCRYPTION_KEY` | No | — | Encryption key for stored credentials: storage, mailer and e-invoice provider settings, ANAF tokens and TOTP secrets. Without it ANAF tokens and TOTP secrets are stored in plain text. Changing it makes the values already encrypted unreadable |
+| `STORAGE_ENCRYPTION_KEY` | No | — | Encryption key for stored credentials: storage, mailer and e-invoice provider settings, ANAF tokens and TOTP secrets. Without it ANAF tokens and TOTP secrets are stored in plain text. Changing it makes the values already encrypted unreadable, see [Secrets at rest](/getting-started/self-hosting#secrets-at-rest) |
+| `ENCRYPT_SECRETS_ON_START` | No | `1` | At container start, encrypt the ANAF tokens and TOTP secrets an older release saved in plain text (from 2.7.69). Does nothing without `STORAGE_ENCRYPTION_KEY`. Set to `0` to turn it off, for instance before a rollback |
 
 ## Queue & Cache
 

@@ -74,7 +74,8 @@ We appreciate responsible disclosure and will credit researchers who report vali
 | In transit | TLS 1.2+ (HTTPS required for all API calls) |
 | Database passwords | bcrypt (PASSWORD_DEFAULT) |
 | MFA backup codes | bcrypt hashed |
-| TOTP secrets | Stored in database (equivalent to a password, useless without current time window) |
+| TOTP secrets | XChaCha20-Poly1305 with the per-instance encryption key (plain text on an instance with no `STORAGE_ENCRYPTION_KEY`) |
+| ANAF access and refresh tokens | XChaCha20-Poly1305 with the per-instance encryption key (plain text on an instance with no `STORAGE_ENCRYPTION_KEY`) |
 | API keys | SHA-256 hashed |
 | User storage credentials | AES-256-CBC with per-instance encryption key |
 
