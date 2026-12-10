@@ -1,6 +1,6 @@
 ---
 title: Telemetry
-description: What telemetry data Storno.ro collects, how it is used, and how to opt out.
+description: What usage and instance telemetry Storno.ro collects, how it is used, and how to opt out.
 ---
 
 # Telemetry
@@ -105,19 +105,106 @@ Telemetry data is only accessible to Storno.ro platform administrators via the a
 
 ---
 
-## Opting Out
+## Self-hosted instances
 
-### Self-hosted instances
+Starting with release 2.7.68, a self-hosted instance sends one anonymous report a day to the Storno.ro SaaS. It is on unless you switch it off. The report tells us how many installs are running, which versions and editions they use, and roughly how big they are, so we know which versions to keep supporting.
 
-Telemetry is collected by the SaaS platform. Self-hosted instances do not send telemetry to Storno.ro — all data stays on your infrastructure.
+The instance sends the report with `php bin/console app:telemetry:report`, scheduled daily at 03:17. The command does nothing on the SaaS itself.
 
-If you run a self-hosted instance and want to disable telemetry collection entirely, set the environment variable:
+### What an instance reports
+
+The report is one JSON document sent to `POST {TELEMETRY_URL}/api/v1/telemetry/instances`:
+
+```json
+{
+  "schema": 1,
+  "instanceId": "00000000-0000-4000-8000-000000000000",
+  "token": "<token received on the first report>",
+  "version": "2.7.68",
+  "edition": "community",
+  "phpVersion": "8.2",
+  "counts": {
+    "organizations": 1,
+    "users": 3,
+    "companies": 2,
+    "invoicesThisMonth": 41
+  },
+  "day": "2026-12-10",
+  "events": { "invoice.created": 12, "invoice.issued": 9 },
+  "platforms": { "mobile": 4, "web": 17 }
+}
+```
+
+| Field | Description | Example |
+|-------|-------------|---------|
+| `schema` | Version of the report format | `1` |
+| `instanceId` | Random UUID generated the first time the instance reports. It is not derived from anything on the server | `00000000-0000-4000-8000-000000000000` |
+| `token` | Secret the platform returned on the first accepted report. Left out of the first report. `--dry-run` prints it as `<hidden>` | `<hidden>` |
+| `version` | Storno.ro version the instance runs | `2.7.68` |
+| `edition` | `community` without a license key, `licensed` with one | `community` |
+| `phpVersion` | PHP major and minor version | `8.2` |
+| `counts.organizations` | Number of organizations | `1` |
+| `counts.users` | Number of users | `3` |
+| `counts.companies` | Number of companies | `2` |
+| `counts.invoicesThisMonth` | Invoices created in the current month | `41` |
+| `day` | The day the event counts belong to | `2026-12-10` |
+| `events` | How many times each usage event from the list above happened that day | `{ "invoice.created": 12 }` |
+| `platforms` | How many events came from mobile and from web that day | `{ "mobile": 4, "web": 17 }` |
+
+### How fake reports are limited
+
+The report endpoint is public, so it has protections against invented installs.
+
+- The first accepted report of a new instance gets a random token back. The instance stores it and sends it with every later report. A known instance without the right token is refused with `403`, so nobody can overwrite the data of another install.
+- Each client IP can register at most 3 new instances in 24 hours, and the platform accepts at most 500 new instances in 24 hours. Over a limit the answer is still `202` but without a token and nothing is stored. The instance tries again the next day. The IP address is used only for these counters and is not stored with the report.
+- A report with a version newer than the one the collector runs is rejected with `400`.
+
+If an instance gets `403` because its token was lost, delete the two `telemetry.*` rows in the `app_setting` table. The next run registers it as a new instance.
+
+### Verified and established instances
+
+An install with a license key (not the offline JWT kind) adds a license fingerprint and a signature to its report. The signature is an HMAC derived from the key. The key itself is never sent. The platform checks the signature and stores only a yes or no flag, `verified`, not which license it was. A report from a licensed install can be tied to its license at the moment it is checked. A report from a community install cannot, so its numbers are indicative.
+
+An instance is established once it has reported on at least 3 different days in the last 90. The admin view counts established instances in the main numbers and shows the others as new.
+
+### What is never sent
+
+- The URL or host name of the instance
+- Names, email addresses or phone numbers
+- CUI/CIF or any other company identifier
+- User ids and company ids
+- The license key (a licensed install sends only a fingerprint and a signature derived from it)
+- Invoice amounts, line items, clients or products
+
+The collector on the SaaS does not store the IP address of the sender.
+
+### See the exact payload
+
+Print the report without sending it:
+
+```bash
+php bin/console app:telemetry:report --dry-run
+```
+
+The output is the JSON that would be sent, and nothing leaves the server. The token is printed as `<hidden>`.
+
+### Turn it off
+
+Set the environment variable and restart the backend:
 
 ```bash
 TELEMETRY_ENABLED=false
 ```
 
-This disables the `POST /api/v1/telemetry` endpoint. Events sent by clients will be silently discarded.
+With this setting the instance sends no report. It also stops storing usage events locally: `POST /api/v1/telemetry` still answers `202`, and the events are discarded. To send the report to another address, set `TELEMETRY_URL`. Both variables are listed in the [environment variables](/getting-started/environment-variables#self-hosted) reference.
+
+---
+
+## Opting Out
+
+### Self-hosted instances
+
+Set `TELEMETRY_ENABLED=false`, as described above. No data leaves your infrastructure after that.
 
 ### SaaS
 
