@@ -16,7 +16,7 @@ Create a new user account with email and password. A default organization is aut
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `email` | string | Yes | User's email address (must be unique and valid) |
-| `password` | string | Yes | Password |
+| `password` | string | Yes | Password, at least 8 characters |
 | `firstName` | string | No | User's first name |
 | `lastName` | string | No | User's last name |
 | `organizationName` | string | No | Name of the default organization. Defaults to the user's full name followed by `'s Organization` |

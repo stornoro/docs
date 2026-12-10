@@ -9,6 +9,8 @@ endpoint: /api/auth/reset-password
 
 Reset a user's password using a valid reset token received via email. This completes the password recovery process started with [Forgot Password](/api-reference/auth/forgot-password).
 
+A successful reset ends every session of the user: their refresh tokens are deleted and access tokens issued before the reset are refused. The user signs in again with the new password.
+
 ## Request
 
 ### Body Parameters

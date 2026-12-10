@@ -240,7 +240,7 @@ Before saving, users can test their credentials against the provider's API:
 |----------|---------|-------------|
 | ANAF | Romania | OAuth tokens (managed separately via e-Factura > ANAF Tokens) |
 | XRechnung | Germany | `clientId`, `clientSecret` (ZRE portal) |
-| SDI | Italy | Certificate password (direct) or `apiEndpoint` + `apiKey` (intermediary like Aruba/Namirial) |
+| SDI | Italy | Certificate password (direct) or `apiEndpoint` + `apiKey` (intermediary like Aruba/Namirial). Changing `apiEndpoint` needs `apiKey` sent again, otherwise the save returns `400` |
 | KSeF | Poland | `authToken`, `nip` (from KSeF portal) |
 | Factur-X | France | `clientId`, `clientSecret`, `siret` (from PISTE/AIFE portal) |
 

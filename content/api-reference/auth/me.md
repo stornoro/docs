@@ -169,7 +169,7 @@ Update the authenticated user's profile information.
 | `timezone` | string | No | Timezone (IANA format, e.g., "Europe/Bucharest") |
 | `respectQuietHours` | boolean | No | Mute push notifications during quiet hours (22:00–08:00 user-local) |
 | `preferences` | object | No | User preferences object |
-| `newPassword` | string | No | New password. Requires `currentPassword` |
+| `newPassword` | string | No | New password, at least 8 characters. Requires `currentPassword`. Replacing a password ends every other session of the user; the response then carries a new `token` and `refresh_token` for the caller, and the token used for this request stops working |
 | `currentPassword` | string | With `newPassword` | Current password. Accounts without a password (social login only) send `verificationToken` instead |
 | `verificationToken` | string | Social-only accounts | Step-up MFA verification token, used to set a first password |
 
