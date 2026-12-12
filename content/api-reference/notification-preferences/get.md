@@ -87,6 +87,9 @@ The example is shortened. The real response has an entry for every event type be
 | `fiscal.deadline` | A fiscal deadline is near |
 | `declaration.draft_ready` | A declaration draft is ready |
 | `declaration.payment_due` | A declaration payment is due |
+| `declaration.accepted` | ANAF accepted a filed declaration (e-mail on by default) |
+| `declaration.rejected` | ANAF rejected a filed declaration (e-mail on by default) |
+| `declaration.retry_exhausted` | A declaration could not be filed after every automatic retry on ANAF server errors (e-mail on by default) |
 | `partner.status_changed` | The fiscal status of a partner changed |
 | `expiry.due` | A tracked expiry is due |
 | `export_ready` | An export is ready |

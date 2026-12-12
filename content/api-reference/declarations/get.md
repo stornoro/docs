@@ -84,7 +84,7 @@ const data = await response.json();
 | `year` | integer | Fiscal year |
 | `month` | integer | Fiscal month (1–12) |
 | `periodType` | string | Period type: `monthly`, `quarterly` or `annual` |
-| `status` | string | Current status: `draft`, `validated`, `submitted`, `processing`, `accepted`, `rejected`, `error` |
+| `status` | string | Current status: `draft`, `validated`, `queued`, `submitted`, `processing`, `accepted`, `rejected`, `error` |
 | `data` | object \| null | Declaration payload; the structure depends on the declaration type. Attachments (for example the scanned contract of a C168) carry only `name`, `size`, `mime` and `stored`, never the file content |
 | `metadata` | object \| null | System metadata such as the validation result (`dukValidation`), the upload `source` or the ANAF answer (`uploadResult`) |
 | `anafUploadId` | string \| null | ANAF upload index number assigned after submission |

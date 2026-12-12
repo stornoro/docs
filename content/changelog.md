@@ -7,6 +7,24 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-12: declarations filed through the Agent queue, supplier prices
+
+### Added
+
+- **Filing queue for the Storno Agent.** `POST /api/v1/declarations/{uuid}/submit`, `bulk-submit` and the MCP tool `declarations_submit` (remote MCP included) put the declaration in the new status `queued`. ANAF takes declarations only with the taxpayer's qualified certificate, so the Storno Agent with SPV monitoring enabled files it on its next check, within about 15 minutes, through `GET /api/v1/declarations/agent-queue`. The submit answer carries `filing.agentListening`. See [submit](/api-reference/declarations/submit).
+- **Automatic retries on ANAF server errors.** Eroare tehnica bd01, HTTP 5xx, 408, 429, timeouts and maintenance pages put the declaration back in `queued` after 15 min, 30 min, 1 h, 2 h, then every 4 h, 8 retries in all; `submitAttempts` and `nextAttemptAt` show where it stands. A refusal on the merits is not retried. A declaration in `error` can be submitted again.
+- **Filing outcome notifications.** `declaration.accepted`, `declaration.rejected` and `declaration.retry_exhausted`, in-app, push and e-mail (on by default). See [notification preferences](/api-reference/notification-preferences/get).
+- **Supplier price changes.** `GET /api/v1/suppliers/{uuid}/insights` returns `prices`: each item's first and last unit price over 12 months, how many items went up, down or stayed, and the average change weighted by spend. See [supplier insights](/api-reference/insights/supplier).
+
+### Changed
+
+- **A person's received invoices are paid.** Every incoming invoice of a company of type `individual` is settled for its total on its issue date (`amountPaid = total`, `paidAt` = issue date), on import, sync and edit. Existing ones were settled by the 2.7.72 migration.
+- **Dashboard config for a person.** `PUT /api/v1/dashboard/config` drops company-only widgets for a company of type `individual` instead of answering 400, so the mobile app can save it. An id outside the catalog is still refused.
+
+### Agent
+
+- Filing from the queue needs Storno Agent 1.9.0 or later with SPV monitoring enabled for the company. Until it runs, queued declarations wait; they can still be filed from the web app with the agent open in the browser.
+
 ## 2026-12-10 — Admin: health, revenue and user security
 
 ### Added
@@ -403,7 +421,7 @@ All notable changes to the Storno.ro API are documented here.
 
 - **Individual persons as companies** — `POST /api/v1/companies` with `type: "individual"`, `cnp`, `name`, `city`, `state` adds a persoană fizică (CNP checked, nothing fetched from ANAF, never a VAT payer); `type` / `isIndividual` on every company response, `refresh-anaf` refused with `400 INDIVIDUAL`, a CNP given as `cif` refused with `422 CNP_NOT_CIF`. The D212 prefill of a person carries their CNP; the rental portfolio reports `landlordIsCompany` from the company type. `company.cif` is now BIGINT. Web and mobile: *Firmă (CUI) / Persoană fizică (CNP)* when adding a company. MCP: `companies_create` with `type`, `cnp`, `name`, `address`, `city`, `state`. See [create company](/api-reference/companies/create).
 - **Drag and drop imports** — the bank statements, borderou and marketplace pages take files dropped anywhere on the page: the import opens with the file attached and the bank account preselected (the only one, or the one used last time); several files dropped together are imported one after another with the same settings.
-- **An individual person's dashboard and pages** — for a company of type `individual`, `GET /api/v1/dashboard/widgets/catalog` and `/config` return only the widgets about them (`dosare-actions` first, sync state, amounts to pay, expenses, activity, recent invoices; `audience: individual`), `PUT /config` refuses the others; new widget `dosare-actions` (what to do with ANAF) for every company, hidden by default for companies. Web and mobile hide the selling pages for a person (recurring/proforma invoices, delivery notes, receipts, products, sales and VAT reports, series, categories, VAT rates, PDF and email templates, POS) and the onboarding checklist becomes company → ANAF → first dosar → SPV sync.
+- **An individual person's dashboard and pages** — for a company of type `individual`, `GET /api/v1/dashboard/widgets/catalog` and `/config` return only the widgets about them (`dosare-actions` first, sync state, amounts to pay, expenses, activity, recent invoices; `audience: individual`), `PUT /config` drops the others (it refused them until 2026-12-12); new widget `dosare-actions` (what to do with ANAF) for every company, hidden by default for companies. Web and mobile hide the selling pages for a person (recurring/proforma invoices, delivery notes, receipts, products, sales and VAT reports, series, categories, VAT rates, PDF and email templates, POS) and the onboarding checklist becomes company → ANAF → first dosar → SPV sync.
 - **SPV requests for a CNP** — `GET /api/v1/spv/requests/types` returns the list the SPV form offers the company's identifier (a CNP sees the person types: D212, `Duplicat declaratie unica`, `Adeverinte Venit`, `Istoric declaratii PF`, `Venituri Formular Banca`, `Detalii neconcordante D112 REVISAL`, C168, fișa rol…; a CUI the company ones), with `audience` per type and `?all=1` for the whole catalog; `prepare` refuses a type outside that list and applies the form's period rules for website-form types. MCP: `spv_request_types` takes `companyId` / `all`. See [SPV requests](/api-reference/spv/requests).
 - **CNP wherever the company is an individual person** — the web app, the mobile app and the PDF documents (invoice, storno, proforma, aviz, bon fiscal) label the company's identifier `CNP` instead of `CIF`/`CUI` when the company has `type: individual`; a 13-digit party identifier on an invoice reads `CNP` too.
 - **Expired e-Factura messages** — ANAF stops serving a message's file 60 days after publishing it and answers the download with a plain-text refusal; the sync now records such messages with status `expired` (plain-language explanation in `errorMessage`, `expired` count in the sync result) instead of logging an error on every run. Typical on the first sync of a person's SPV with a long window.
