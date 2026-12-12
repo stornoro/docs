@@ -7,6 +7,12 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-12: sign-ups reach Meta only with cookie consent
+
+### Changed
+
+- **Meta Conversions API needs consent.** `POST /api/auth/register` and `POST /api/auth/google` report a new account to Meta only when `attribution.consent` is `true` or the request carries the `cookie_consent=accepted` cookie that the banner on storno.ro and app.storno.ro sets for the whole domain. Without consent `fbc` and `fbp` are dropped and no event is sent. Sign-ups from the mobile app, which sends no consent, are not reported. See [environment variables](/getting-started/environment-variables).
+
 ## 2026-12-12: declarations filed through the Agent queue, supplier prices
 
 ### Added
