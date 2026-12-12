@@ -78,7 +78,7 @@ const result = await response.json();
 - Only declarations in `draft`, `validated` or `error` status are queued; others are silently skipped
 - Ids that do not exist or belong to another company are silently ignored
 - Each declaration is submitted independently, so a failure on one does not block the others
-- A submitted declaration moves to `processing` once ANAF has received it, or to `error` with an `errorMessage` when the upload failed; read the individual declarations to follow progress
+- Each declaration moves to `queued`. Once the Storno Agent files it, it moves to `processing`; an ANAF server error puts it back in `queued` for up to 8 automatic retries over about a day, and a refusal moves it to `error` with an `errorMessage`. Read the individual declarations to follow progress
 
 ## Error Codes
 

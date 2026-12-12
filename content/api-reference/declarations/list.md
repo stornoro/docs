@@ -23,7 +23,7 @@ Retrieves a paginated list of tax declarations for the authenticated company. De
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, max: 20) |
 | `type` | string | No | Filter by declaration type: `d394`, `d300`, `d390`, `d392`, `d393`, `d406`, `d100`, `d101`, `d106`, `d112`, `d120`, `d130`, `d180`, `d205`, `d208`, `d212`, `d301`, `d311`, `d398`, `c168` |
-| `status` | string | No | Filter by status: `draft`, `validated`, `submitted`, `processing`, `accepted`, `rejected`, `error` |
+| `status` | string | No | Filter by status: `draft`, `validated`, `queued`, `submitted`, `processing`, `accepted`, `rejected`, `error` |
 | `year` | integer | No | Filter by fiscal year (e.g., 2026) |
 | `month` | integer | No | Filter by fiscal month (1–12) |
 
@@ -90,7 +90,7 @@ const data = await response.json();
 | `year` | integer | Fiscal year |
 | `month` | integer | Fiscal month (1–12) |
 | `periodType` | string | Period type: `monthly`, `quarterly` or `annual` |
-| `status` | string | Current status: `draft`, `validated`, `submitted`, `processing`, `accepted`, `rejected`, `error` |
+| `status` | string | Current status: `draft`, `validated`, `queued`, `submitted`, `processing`, `accepted`, `rejected`, `error` |
 | `metadata` | object \| null | System metadata (validation result, upload source and similar) |
 | `submittedAt` | string \| null | ISO 8601 time the declaration was submitted |
 | `acceptedAt` | string \| null | ISO 8601 time ANAF accepted it |
@@ -105,11 +105,12 @@ Declarations follow this status flow:
 
 - **draft**: Initial state; data auto-populated from invoices, editable
 - **validated**: XML generated and validated; ready for submission
+- **queued**: waiting for the Storno Agent to file it, the first time or again after an ANAF server error (`submitAttempts`, `nextAttemptAt`); see [submit](/api-reference/declarations/submit)
 - **submitted**: Submitted to ANAF; awaiting processing confirmation
 - **processing**: ANAF has received and is processing the declaration
 - **accepted**: ANAF accepted the declaration
 - **rejected**: ANAF rejected the declaration; check `errorMessage` on the detail response
-- **error**: A system or communication error occurred during submission
+- **error**: ANAF refused the upload, the certificate was not accepted, or every automatic retry after ANAF server errors failed
 
 ## Error Codes
 
