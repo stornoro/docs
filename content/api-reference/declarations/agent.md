@@ -221,3 +221,8 @@ Errors have the body `{"error": "message"}`.
 | 401 | Missing or invalid authentication token |
 | 403 | The caller lacks the `declaration.submit` permission |
 | 404 | Declaration not found |
+
+## Server errors and retries
+
+`agent-result` classifies ANAF's answer. An index ("Indexul este ...") moves the declaration to `processing`. An ANAF server error (Eroare tehnica bd01, HTTP 5xx, 408, 429, a timeout, a maintenance page) or `{"error": "..."}` from the agent for a network failure puts it back to `queued` with `nextAttemptAt` set, for up to 8 retries over about a day (15 min, 30 min, 1 h, 2 h, then every 4 h); the agent's monitor picks it up again from `GET /api/v1/declarations/agent-queue`. A refusal on the merits, the certificate page, any other 4xx, or a PIN the token refused ends in `error` with no retry.
+
