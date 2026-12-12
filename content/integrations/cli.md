@@ -9,7 +9,7 @@ The Storno CLI is a [Model Context Protocol (MCP)](https://modelcontextprotocol.
 
 ## Features
 
-- **228 tools** covering the complete e-invoicing workflow
+- **More than 350 tools** covering invoicing, e-Factura, SPV, tax declarations, case files, insights and reports
 - Works with **Claude Code**, **Claude Desktop**, **Cursor**, **Windsurf**, and any MCP client
 - Automatic JWT token refresh
 - Multi-company support with context switching
@@ -20,6 +20,18 @@ The Storno CLI is a [Model Context Protocol (MCP)](https://modelcontextprotocol.
 The fastest way to get started — no installation, no API keys. Storno hosts a public MCP server at **https://mcp.storno.ro/mcp** with OAuth authentication.
 
 Visit **[mcp.storno.ro](https://mcp.storno.ro)** for setup instructions and a one-click "Add to Claude" button.
+
+The server is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.stornoro/storno`, with both the hosted URL and the `storno-cli` npm package, so MCP clients and directories that read the registry can install it by name.
+
+### What you can ask
+
+Once connected, plain requests work. A few examples:
+
+- "Emite o factura catre CUI 12345678 pentru 3 ore de consultanta la 250 lei ora, scadenta in 15 zile, si trimite-o in e-Factura."
+- "Ce facturi primite din SPV n-am platit inca si cand sunt scadente?"
+- "A crescut furnizorul X preturile anul acesta?" (supplier insights, `prices`)
+- "Pregateste D300 pe noiembrie, valideaz-o si depune-o." The declaration is queued for the [Storno Agent](/agent), which files it with your qualified certificate and retries ANAF server errors on its own.
+- "Am vreun mesaj nou de la ANAF in SPV? Rezuma-l."
 
 ### Claude (claude.ai)
 
@@ -58,6 +70,15 @@ ChatGPT connects to remote MCP servers through **Developer mode** (available on 
 
 ChatGPT asks for confirmation before running tools that change data (issuing, submitting, deleting).
 
+
+### Codex
+
+```bash
+codex mcp add storno --url https://mcp.storno.ro/mcp
+codex mcp login storno
+```
+
+`codex mcp login` opens the Storno sign-in in the browser.
 
 ### Claude Desktop
 
@@ -169,7 +190,7 @@ Add to your Windsurf MCP settings:
 
 ## Tool Categories
 
-The 228 tools are organized into these categories:
+The tools are organized into these categories ([TOOLS.md](https://github.com/stornoro/storno-cli/blob/main/TOOLS.md) lists every one):
 
 ### Authentication (7 tools)
 
