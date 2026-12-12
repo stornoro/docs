@@ -63,6 +63,28 @@ Needs `client.view` and `invoice.view`.
     "impact": "200.00",
     "history": [{ "month": "2026-10", "unitPrice": "100.00", "quantity": 18.0 }, { "month": "2026-11", "unitPrice": "110.00", "quantity": 20.0 }]
   },
+  "prices": {
+    "items": [
+      {
+        "hash": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "name": "Transport",
+        "unit": "buc",
+        "currency": "RON",
+        "firstMonth": "2026-01",
+        "firstPrice": "95.00",
+        "lastMonth": "2026-11",
+        "lastPrice": "110.00",
+        "changePercent": 15.8,
+        "lastChangePercent": 10.0,
+        "direction": "up",
+        "history": [{ "month": "2026-01", "unitPrice": "95.00" }, { "month": "2026-11", "unitPrice": "110.00" }]
+      }
+    ],
+    "up": 1,
+    "down": 0,
+    "stable": 3,
+    "avgChangePercent": 4.2
+  },
   "periods": {
     "hash": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
     "name": "Abonament lunar",
@@ -77,7 +99,7 @@ Needs `client.view` and `invoice.view`.
 }
 ```
 
-`monthly` has 12 entries and `priceWatch.history` up to 6, shortened here. `topItems` has up to 5.
+`monthly` has 12 entries and `priceWatch.history` up to 6, shortened here. `topItems` has up to 5, `prices.items` up to 10.
 
 ## Fields
 
@@ -90,6 +112,7 @@ Needs `client.view` and `invoice.view`.
 | `payable.totals[].overdue` | The part of `total` whose due date is before `asOf` |
 | `payable.next` | Up to 5 open invoices, earliest due date first. Undated ones come last |
 | `priceWatch` | The item whose unit price (net divided by quantity) rose the most between its last two months of purchases, weighted by `impact`, the extra cost at the latest quantity. Only increases of 1 percent or more count. `null` when no item rose. Prices are compared inside one currency |
+| `prices` | How the supplier's prices moved over the 12 months, for each of its 30 largest items bought in at least two months, in the order of what was spent on them: first and last unit price, `changePercent` between them, `lastChangePercent` between the last two months, and `direction` (`up` or `down` from 1 percent, `stable` otherwise). `up`, `down` and `stable` count all such items; `avgChangePercent` is their change weighted by what was spent on each, in RON. `null` when no item was bought twice |
 | `periods` | The billed periods of the largest of the top items that names at least 3 periods in its descriptions. One entry per month a period started in, from the first to the last. `status` is `ok` for one invoice, `missing` for none, `repeated` for more than one |
 
 ## Errors
