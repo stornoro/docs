@@ -1,13 +1,13 @@
 ---
 title: Bulk Submit Declarations
-description: Submit multiple validated declarations to ANAF in a single request
+description: Queue several declarations for the Storno Agent to file with ANAF
 method: POST
 endpoint: /api/v1/declarations/bulk-submit
 ---
 
 # Bulk Submit Declarations
 
-Submits multiple declarations to ANAF in a single request. Declarations in `draft` or `validated` status are submitted; declarations in any other status are skipped.
+Queues several declarations for the Storno Agent in one request, as [submit](/api-reference/declarations/submit) does for one: declarations in `draft`, `validated` or `error` status move to `queued`, the others are skipped. The agent files them on its next check and Storno retries ANAF server errors automatically.
 
 ## Headers
 
@@ -75,7 +75,7 @@ const result = await response.json();
 
 ## Behavior
 
-- Only declarations in `draft` or `validated` status are submitted; others are silently skipped
+- Only declarations in `draft`, `validated` or `error` status are queued; others are silently skipped
 - Ids that do not exist or belong to another company are silently ignored
 - Each declaration is submitted independently, so a failure on one does not block the others
 - A submitted declaration moves to `processing` once ANAF has received it, or to `error` with an `errorMessage` when the upload failed; read the individual declarations to follow progress
