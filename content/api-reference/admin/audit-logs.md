@@ -34,6 +34,8 @@ GET /api/v1/admin/audit-logs
 
 Entries are ordered newest first. Rows without a user are automated actions (queue workers, webhooks, CLI commands); the `userAgent` field tells them apart (`system:worker`, `system:cli:<command>`, `system:webhook:<provider>`).
 
+Every entry has a `source`: `kind` is one of `web`, `ios`, `android`, `mcp` (an AI assistant through the MCP server), `oauth` (another OAuth app), `api_key`, `stripe_app`, `system` or `unknown`, and `detail` names the OAuth client or the API key when there is one, for example `{ "kind": "mcp", "detail": "Claude" }`. Since 2.7.77 it comes from how the request was authenticated. Older entries are classified from their user agent, so they never carry a `detail`.
+
 ### Response
 
 ```json
@@ -47,6 +49,7 @@ Entries are ordered newest first. Rows without a user are automated actions (que
       "changes": { "status": { "old": "draft", "new": "issued" } },
       "ipAddress": "203.0.113.10",
       "userAgent": "Mozilla/5.0 ...",
+      "source": { "kind": "web", "detail": null },
       "user": { "id": "019d7dfe-ce72-7a04-8718-a7efe6492b42", "email": "user@example.com", "fullName": "Example User" },
       "createdAt": "2026-09-14T15:16:11+03:00"
     }

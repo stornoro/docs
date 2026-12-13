@@ -222,6 +222,7 @@ The fields of the list row (without `organizations`), plus the following. Lists 
       "changes": { "status": { "old": "draft", "new": "issued" } },
       "ipAddress": "203.0.113.10",
       "userAgent": "Mozilla/5.0 ...",
+      "source": { "kind": "mcp", "detail": "Claude" },
       "createdAt": "2026-12-09T09:05:00+00:00"
     }
   ],
@@ -242,7 +243,7 @@ The fields of the list row (without `organizations`), plus the following. Lists 
 | activeRefreshTokens | integer | Refresh tokens that have not expired. Each is a device that can still renew its login |
 | anafTokens | array | ANAF tokens of the user, without token values |
 | recentLogins | array | The last 20 logins |
-| recentAuditLogs | array | The last 20 audit rows with this user as actor, with `changes` as stored |
+| recentAuditLogs | array | The last 20 audit rows with this user as actor, with `changes` as stored and a `source` that says where the change came from (web, iOS or Android app, AI over MCP with the client name, OAuth app, API key, system). See [audit logs](/api-reference/admin/audit-logs) |
 | jwtTtlSeconds | integer | Lifetime of an access token. After [revoking sessions](/api-reference/admin/user-security), an already issued access token still works for up to this long |
 
 ---
