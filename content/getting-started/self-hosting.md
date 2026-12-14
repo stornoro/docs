@@ -388,6 +388,17 @@ docker compose exec backend php bin/console app:user:promote other@yourdomain.co
 
 The command prints the roles before and after. It refuses to revoke the last active super admin. Reload the app after a grant.
 
+### A shared account must not change its password
+
+Lock the account to stop its user changing or resetting the password, or enrolling a passkey or two-factor authentication. Sign-in and the rest of the app keep working:
+
+```bash
+docker compose exec backend php bin/console app:user:lock-password demo@yourdomain.com
+docker compose exec backend php bin/console app:user:lock-password demo@yourdomain.com --unlock
+```
+
+You can still set a new password with `app:user:change-password --email=demo@yourdomain.com`. The user file in the admin area shows `passwordLocked`.
+
 ### License validation fails
 
 ```bash
