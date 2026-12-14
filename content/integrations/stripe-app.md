@@ -123,6 +123,25 @@ When a match is found, the app displays the full client details and invoice hist
 3. When Stripe marks the invoice paid (the `invoice.paid` webhook), the payment is recorded against the e-invoice
 4. If auto mode is off, you can trigger creation manually from the payment detail view, the Stripe invoice detail view, or per billing cycle in the subscription detail view
 
+### VAT and customers outside Romania
+
+The VAT on an invoice created from Stripe follows the company connected in Storno.ro and the customer's country:
+
+| Seller | Customer | VAT on the lines |
+|---|---|---|
+| Not registered for VAT | Any | 0%, category `O` (outside the scope of VAT) |
+| Registered for VAT | Romania | The company's default VAT rate |
+| Registered for VAT | EU company with a VAT number on the Stripe customer | 0%, category `AE` (reverse charge) |
+| Registered for VAT, OSS enabled | EU customer without a VAT number | The destination country's rate |
+| Registered for VAT | Outside the EU | 0%, category `Z` |
+
+The customer's country comes from the billing address on the Stripe customer, then the shipping address, then the prefix of the VAT number. A customer already in Storno.ro keeps the country saved on the client.
+
+In auto mode:
+
+- Only invoices for Romanian customers go to ANAF. An invoice for a customer in another country is issued and stays in Storno.ro with the status issued. It is not sent to SPV and no error is raised.
+- If Stripe gives no country for a new customer, the invoice stays a draft so you can set the country and check the VAT before it gets a number.
+
 ### Storno Reversal Flow
 
 When a Stripe refund exists for a payment that has a linked Storno.ro invoice, the app can issue a **storno invoice** (factura de storno) — a reversal of the original invoice rather than a separate credit-note document:
