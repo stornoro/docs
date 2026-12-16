@@ -40,7 +40,7 @@ Needs `product.view`.
 | `id` | string | Alias UUID |
 | `name` | string | The exact line text, up to 255 characters |
 | `unitOfMeasure` | string | Unit of the lines with this text |
-| `origin` | string | Who tied the text to the product: `rule` (automatic grouping), `manual` (a split) or `ai` |
+| `origin` | string | Who tied the text to the product: `rule` (automatic grouping) or `manual` (a split, or an accepted [grouping suggestion](/api-reference/products/grouping-suggestions)) |
 | `locked` | boolean | `true` after a split: the text stays on this product and is not grouped again |
 | `lineCount` | integer | Invoice lines of this product with exactly this text and unit |
 | `firstSeenAt` | string | Earliest issue date among those lines, `YYYY-MM-DD` (the date the alias was recorded when there are none) |

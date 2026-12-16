@@ -90,7 +90,7 @@ In development, the message queue and cache use the filesystem/database automati
 
 ## AI product grouping
 
-Optional. `app:products:ai-group` asks a model which products are the same product worded differently and which category each one goes in, then applies the answer after its own checks. It runs only when you start it; nothing schedules it. With all of these empty the command prints that no provider is set, and nothing else in the app changes. One provider is enough. See [Grouping suggestions](/api-reference/products/grouping-suggestions) for what is sent to the model.
+Optional. `app:products:ai-group` asks a model which products are the same product worded differently and which category each one goes in. The groups become suggestions on the product list, which the user merges or dismisses; nothing is merged without the user. Categories are set on products that have none. It runs only when you start it; nothing schedules it. With all of these empty the command prints that no provider is set, and nothing else in the app changes. One provider is enough. See [Grouping suggestions](/api-reference/products/grouping-suggestions) for what is sent to the model.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
