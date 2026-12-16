@@ -36,6 +36,8 @@ Not listed here because they are covered elsewhere: the 5-day e-Factura submissi
 
 Deadlines already past are kept for 31 days so an unfiled one shows as overdue.
 
+`filed` counts a declaration still `submitted` or `processing` at ANAF, and matches on the month alone, so a quarterly filing can mark a monthly deadline. The [declarations overview](/api-reference/declarations/overview) matches on the period type too and returns a `state` that tells a draft, a filing at ANAF, an accepted one and a rejected one apart.
+
 ## Reminders
 
 The `fiscal.deadline` notification is one digest a day per user: it goes out on a day that is 7, 3 or 1 days before an unfiled deadline of one of the user's companies and lists every deadline still `due` in the next 7 days, grouped by company, in `data.companies[]` (`companyId`, `companyName`, `items[]` with `code`, `label`, `period`, `periodLabel`, `dueDate`, `dueDateLabel`, `daysLeft`, `declarationType`), with `data.count` and `data.companyCount`. A company without activity in the period of a deadline is left out: no invoice issued or received in that period means no reminder, even though the declaration (usually a nil one) is still owed. Deadlines owed for employees (D112) and the ones carried by a case file always count as activity. The C168 deadlines of a case file are not part of this digest; the daily case-file reminder (30, 7 and 1 days before and on the day) covers them. The notification is on by default for e-mail, in-app and push; see [Notification preferences](/api-reference/notification-preferences/overview).

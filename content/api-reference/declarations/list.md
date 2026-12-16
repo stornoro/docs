@@ -99,6 +99,8 @@ const data = await response.json();
 
 The list leaves out `data`, `anafUploadId` and `errorMessage`; [get declaration](/api-reference/declarations/get) returns them.
 
+For the declarations grouped by reporting period, with deadlines and the obligations due soon, see [declarations overview](/api-reference/declarations/overview).
+
 ## Status Lifecycle
 
 Declarations follow this status flow:

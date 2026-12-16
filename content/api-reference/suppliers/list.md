@@ -27,10 +27,15 @@ GET /api/v1/suppliers
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, maximum: 20) |
 | `search` | string | No | Words in any order, matched against name, CIF, VAT code, email and registration number. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
-| `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity` or `name` |
+| `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity`, `name` or `openBalance` (largest open balance first, then name). Each order ends on the supplier id, so consecutive pages never overlap. An unknown value falls back to `recent` |
 | `vatPayer` | string | No | `yes` or `no` |
 | `hasInvoices` | string | No | `active` (at least one incoming invoice) or `dormant` (none) |
 | `source` | string | No | `anaf_sync` or `manual` |
+| `hasOpenBalance` | boolean | No | `1` keeps suppliers with at least one invoice left to pay |
+| `hasOverdue` | boolean | No | `1` keeps suppliers with at least one unpaid invoice past its due date |
+| `noRecentInvoices` | boolean | No | `1` keeps suppliers without an invoice in the last 12 months (this month and the 11 before it) |
+| `anafInactive` | boolean | No | `1` keeps suppliers marked inactive by ANAF at the last verification |
+| `withSummary` | boolean | No | `1` adds `counts`, `summary` and `rows` to the response. See [Summary](#summary) |
 
 ## Response
 
@@ -44,6 +49,9 @@ GET /api/v1/suppliers
 | `limit` | integer | Items per page |
 | `currency` | string | Default currency of the company, used for `invoiceTotal` |
 | `hasForeignCurrencies` | boolean | Whether the company has incoming invoices in other currencies |
+| `counts` | object | Only with `withSummary`. See [Summary](#summary) |
+| `summary` | object \| null | Only with `withSummary`. `null` without the `invoice.view` permission |
+| `rows` | object | Only with `withSummary`. Empty without the `invoice.view` permission |
 
 ### Supplier Object
 
@@ -56,7 +64,9 @@ GET /api/v1/suppliers
 | `isVatPayer` | boolean | Whether the supplier is registered for VAT |
 | `address` | string \| null | Street address |
 | `city` | string \| null | City |
+| `county` | string \| null | County |
 | `email` | string \| null | Email address |
+| `phone` | string \| null | Phone number |
 | `lastSyncedAt` | string \| null | Timestamp of the last synchronization |
 | `source` | string | `anaf_sync` or `manual` |
 | `affiliated` | boolean | Affiliated party flag |
@@ -67,9 +77,55 @@ GET /api/v1/suppliers
 | `viesValid` | boolean \| null | VIES validation result |
 | `vatStatusCheckedAt` | string \| null | Timestamp of the last verification |
 | `createdAt` | string | Creation timestamp |
-| `invoiceCount` | integer | Number of incoming invoices from this supplier |
+| `invoiceCount` | integer | Number of incoming invoices from this supplier, matched by CIF, of any status except deleted |
 | `invoiceTotal` | number | Total of those invoices, converted to the company currency |
-| `lastInvoiceDate` | string \| null | Issue date of the most recent incoming invoice |
+| `lastInvoiceDate` | string \| null | Issue date of the most recent of those invoices |
+
+## Summary
+
+With `withSummary=1` the response carries the figures of the list page. They count the invoices the [supplier insights](/api-reference/insights/overview) count: received invoices linked to the supplier, without drafts, cancelled, rejected or deleted invoices and proformas. The lifetime fields of the supplier object above keep their older rule.
+
+Open amounts include VAT and are kept per currency: amounts in different currencies are never added together. Net amounts come from the monthly insights summaries, exclude VAT and are in the company currency. The 12-month window is this month, which is not over yet, and the 11 months before it.
+
+### `counts`
+
+Suppliers of the whole company under each quick filter. Not narrowed by `search` or the other filters.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `all` | integer | Every supplier |
+| `unpaid` | integer | Suppliers matching `hasOpenBalance=1` |
+| `overdue` | integer | Suppliers matching `hasOverdue=1` |
+| `inactive` | integer | Suppliers matching `anafInactive=1` |
+| `nonVatPayer` | integer | Suppliers matching `vatPayer=no` |
+| `noRecentInvoices` | integer | Suppliers matching `noRecentInvoices=1` |
+
+### `summary`
+
+Company-wide figures. Only invoices of suppliers still in the list count, so the figures match the rows.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `asOf` | string | The day the figures were computed, `Y-m-d`. An invoice is overdue when its due date is before this day |
+| `currency` | string | Currency of `net` |
+| `period` | object | `from` and `to`, the first days of the oldest and the newest month of the window |
+| `open` | array | One entry per currency, largest first: `currency`, `total` (left to pay), `overdue`, `partners` and `overduePartners` (suppliers behind each), `oldestOverdueDate` |
+| `openPartners` | integer | Suppliers with something left to pay, in any currency |
+| `overduePartners` | integer | Suppliers with an overdue invoice, in any currency |
+| `oldestOverdueDate` | string \| null | Earliest due date among overdue invoices |
+| `net` | string | Net purchases of the company over the window, the same figure the insights show |
+| `invoicedPartners` | integer | Suppliers with at least one invoice in the window |
+
+### `rows`
+
+Supplier UUID to the figures of that supplier, for every supplier of the page.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `net` | string | Net purchases over the window, in the company currency |
+| `invoiceCount` | integer | Invoices over the window |
+| `open` | array | One entry per currency with something left to pay, largest first: `currency`, `total`, `overdue`, `openCount`, `overdueCount`, `oldestOverdueDate`, `nextDueDate` (earliest due date that has not passed) |
+| `lastInvoiceDate` | string \| null | Issue date of the latest invoice |
 
 ## Example Request
 
@@ -113,6 +169,45 @@ curl -X GET 'https://api.storno.ro/api/v1/suppliers?page=1&limit=10&sort=name' \
   "limit": 10,
   "currency": "RON",
   "hasForeignCurrencies": false
+}
+```
+
+### Example with the summary
+
+```bash
+curl -X GET 'https://api.storno.ro/api/v1/suppliers?sort=openBalance&hasOverdue=1&withSummary=1' \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  -H 'X-Company: company-uuid'
+```
+
+Next to `data` and the other fields above:
+
+```json
+{
+  "counts": { "all": 86, "unpaid": 14, "overdue": 3, "inactive": 2, "nonVatPayer": 9, "noRecentInvoices": 21 },
+  "summary": {
+    "asOf": "2026-12-16",
+    "currency": "RON",
+    "period": { "from": "2026-01-01", "to": "2026-12-01" },
+    "open": [
+      { "currency": "RON", "total": "48310.40", "overdue": "6240.00", "partners": 14, "overduePartners": 3, "oldestOverdueDate": "2026-10-18" }
+    ],
+    "openPartners": 14,
+    "overduePartners": 3,
+    "oldestOverdueDate": "2026-10-18",
+    "net": "412870.00",
+    "invoicedPartners": 65
+  },
+  "rows": {
+    "c3d4e5f6-a7b8-9012-cdef-123456789012": {
+      "net": "7560.00",
+      "invoiceCount": 12,
+      "open": [
+        { "currency": "RON", "total": "630.00", "overdue": "630.00", "openCount": 1, "overdueCount": 1, "oldestOverdueDate": "2026-12-05", "nextDueDate": null }
+      ],
+      "lastInvoiceDate": "2026-11-20"
+    }
+  }
 }
 ```
 

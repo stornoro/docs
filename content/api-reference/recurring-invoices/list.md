@@ -29,6 +29,9 @@ GET /api/v1/recurring-invoices
 | `search` | string | No | Words in any order, matched against the reference and the client's name, CUI, CNP and VAT code. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `isActive` | boolean | No | Filter by active status (`true` or `false`) |
 | `frequency` | string | No | One of `once`, `weekly`, `monthly`, `bimonthly`, `quarterly`, `semi_annually`, `yearly` |
+| `due` | string | No | `soon` for active templates whose next issue date falls between today and 7 days from today (and before any `stopDate`). `past` for active templates whose next issue date is before today |
+| `failed` | boolean | No | `1` for templates whose latest attempt to issue failed |
+| `withSummary` | boolean | No | `1` adds `summary` and `counts` to the response (see below) |
 
 ## Response
 
@@ -40,8 +43,10 @@ GET /api/v1/recurring-invoices
 | `total` | integer | Number of matching recurring invoices |
 | `page` | integer | Current page number |
 | `limit` | integer | Items per page |
+| `summary` | object | Only with `withSummary=1`. See [Summary and counts](#summary-and-counts) |
+| `counts` | object | Only with `withSummary=1`. See [Summary and counts](#summary-and-counts) |
 
-There is no page count; stop when `page * limit` reaches `total`.
+Rows are ordered newest first; templates created in the same second are ordered by id. There is no page count; stop when `page * limit` reaches `total`.
 
 ### Recurring Invoice Object
 
@@ -64,6 +69,8 @@ Decimal amounts are strings and dates are ISO 8601 date-times. A list item has `
 | `lastInvoiceNumber` | string \| null | Number of the last generated document |
 | `lastInvoiceId` | string \| null | Id of the last generated document |
 | `lastDocumentType` | string \| null | `invoice` or `proforma` |
+| `lastFailedAt` | string \| null | When the latest attempt to issue failed, scheduled or from [Issue now](/api-reference/recurring-invoices/issue-now). Null once an issue succeeds again |
+| `lastFailureReason` | string \| null | Why it failed, at most 255 characters. Database and network errors read as a fixed sentence |
 | `balance` | string \| null | Running balance |
 | `balanceStep` | string \| null | Expression deducted per issuance |
 | `subtotal`, `vatTotal`, `total` | string | Template totals |
@@ -105,6 +112,8 @@ curl -X GET 'https://api.storno.ro/api/v1/recurring-invoices?page=1&limit=10&isA
       "lastInvoiceNumber": null,
       "lastInvoiceId": null,
       "lastDocumentType": null,
+      "lastFailedAt": null,
+      "lastFailureReason": null,
       "balance": null,
       "balanceStep": null,
       "subtotal": "1499.00",
@@ -120,6 +129,46 @@ curl -X GET 'https://api.storno.ro/api/v1/recurring-invoices?page=1&limit=10&isA
   "limit": 10
 }
 ```
+
+## Summary and counts
+
+With `withSummary=1` the response also carries the figures shown above the list in the app. Both cover all the company's templates, deleted ones excepted, and ignore the other query parameters.
+
+```json
+{
+  "summary": {
+    "active": { "count": 11, "monthlyTotals": [{ "currency": "RON", "amount": "23400.00" }] },
+    "dueSoon": {
+      "count": 1,
+      "totals": [{ "currency": "RON", "amount": "302.50" }],
+      "next": { "id": "rec-inv-uuid-4", "reference": "Hosting", "clientName": "Evo Retail SRL", "nextIssuanceDate": "2026-12-20" }
+    },
+    "failed": {
+      "count": 1,
+      "latest": {
+        "id": "rec-inv-uuid-5", "reference": "Chirie spatiu", "clientName": "Nova Clinic SRL",
+        "lastFailedAt": "2026-12-15T06:00:12+02:00", "lastFailureReason": "Clientul \"Nova Clinic SRL\" este blocat si nu poate fi facturat."
+      }
+    }
+  },
+  "counts": { "all": 14, "active": 11, "paused": 3, "dueSoon": 1, "overdue": 0, "failed": 1 }
+}
+```
+
+| Count | Templates counted | Same rows as the filter |
+|-------|-------------------|-------------------------|
+| `all` | All | none |
+| `active` | `isActive` is true | `isActive=true` |
+| `paused` | `isActive` is false | `isActive=false` |
+| `dueSoon` | Active, next issue date from today to 7 days from today, not after `stopDate` | `due=soon` |
+| `overdue` | Active, next issue date before today | `due=past` |
+| `failed` | The latest attempt to issue failed | `failed=1` |
+
+The amounts are estimates with VAT: `estimatedTotal` of each template, which converts lines priced in a reference currency at today's BNR rate. They are added up per currency, largest first, never across currencies.
+
+- `active.monthlyTotals` turns each active template into a monthly amount: weekly templates count 52 / 12 times, monthly once, every two months 1/2, quarterly 1/3, every six months 1/6 and yearly 1/12. One-off templates (`once`) are left out.
+- `dueSoon.totals` adds the estimated total of each template due in the next 7 days, one issue each. `next` is the one due first, null when none is due.
+- `failed.latest` is the template whose attempt failed most recently, null when none failed.
 
 ## Errors
 

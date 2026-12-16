@@ -44,6 +44,7 @@ Returns the product object.
 | `vatRate` | string | Default VAT percentage, as a decimal string such as `"21.00"` |
 | `vatCategoryCode` | string | VAT category code (default: `S`) |
 | `isService` | boolean | Whether the product is a service |
+| `isActive` | boolean | Whether the product can be picked on new documents |
 | `usage` | string | `sales`, `purchases`, `both` or `internal` |
 | `ncCode` | string \| null | NC code |
 | `cpvCode` | string \| null | CPV code |

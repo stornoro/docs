@@ -33,6 +33,8 @@ GET /api/v1/products
 | `usage` | string | No | `sales`, `purchases`, `both` or `internal` |
 | `categoryId` | string | No | Category UUID, or `none` for products without a category |
 | `source` | string | No | `anaf_sync` or `manual` |
+| `unused` | boolean | No | `1` returns only products that were never put on an invoice line |
+| `withSummary` | boolean | No | `1` adds `counts` and `lastInvoiced` to the response. Costs two extra queries |
 
 ## Response
 
@@ -44,6 +46,8 @@ GET /api/v1/products
 | `total` | integer | Total number of matching products |
 | `page` | integer | Current page number |
 | `limit` | integer | Items per page |
+| `counts` | object | Only with `withSummary`. Products of the whole catalogue under each quick filter: `all`, `active`, `services`, `anaf`, `uncategorized`, `unused`. Not narrowed by `search` or the other filters |
+| `lastInvoiced` | object | Only with `withSummary`. Product UUID to the issue date of its latest invoice, for the products of this page. A product without one is absent. Empty without `invoice.view` |
 
 ### Product Object
 
@@ -58,6 +62,7 @@ GET /api/v1/products
 | `vatRate` | string | Default VAT percentage, as a decimal string such as `"21.00"` |
 | `isService` | boolean | Whether the product is a service |
 | `isActive` | boolean | Whether the product is active |
+| `source` | string | `anaf_sync` or `manual` |
 | `usage` | string | `sales`, `purchases`, `both` or `internal` |
 | `ncCode` | string \| null | NC code |
 | `cpvCode` | string \| null | CPV code |

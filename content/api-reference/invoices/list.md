@@ -33,6 +33,10 @@ GET /api/v1/invoices
 | `type` | string | - | Filter by document type: `invoice`, `credit_note` or `proforma` |
 | `sort` | string | issueDate | Field to sort by: `number`, `issueDate`, `total`, `status`, `direction`, `createdAt`. Other values fall back to `issueDate` |
 | `order` | string | desc | Sort order: `asc` or `desc` |
+| `paymentState` | string | - | Quick filter on the balance: `open`, `partial` or `overdue`. See [quick filters](#quick-filters). Another value returns `400` |
+| `efacturaState` | string | - | Quick filter on e-Factura, outgoing invoices only: `not_sent` or `rejected`. See [quick filters](#quick-filters). Another value returns `400` |
+| `seriesId` | string | - | Filter by document series UUID |
+| `withSummary` | boolean | false | Adds `summary`, `counts` and `efacturaStates` to the response. See [summary and counts](#summary-and-counts) |
 
 ### Status values
 
@@ -48,7 +52,22 @@ GET /api/v1/invoices
 - `converted` - Converted into another document
 - `paid`, `partially_paid`, `overdue` - Accepted by the filter, but the API never sets them on invoices it creates or pays; use `isPaid` or `isOverdue`
 
-The list also accepts `isPaid`, `isOverdue`, `isDuplicate`, `isLateSubmission`, `currency`, `supplierId`, `totalMin`, `totalMax`, `vatTotalMin` and `vatTotalMax`.
+The list also accepts `isPaid`, `isOverdue`, `isDuplicate`, `isLateSubmission`, `currency`, `supplierId`, `totalMin`, `totalMax`, `vatTotalMin` and `vatTotalMax`. `dateFrom` and `dateTo` are accepted as other names for `from` and `to`.
+
+### Quick filters
+
+An invoice "counts" when it is not deleted, not a draft, not cancelled, not rejected and not a proforma.
+
+| Filter | Invoices returned |
+|--------|-------------------|
+| `status=draft` | Drafts |
+| `paymentState=open` | Invoices that count, with `paidAt` empty and `total - amountPaid` above zero. Credit notes and stornos have a negative balance and are never open |
+| `paymentState=partial` | Open, and `amountPaid` above zero |
+| `paymentState=overdue` | Open, and `dueDate` before today. An invoice can be partial and overdue at once |
+| `efacturaState=not_sent` | Outgoing, status `issued`, `refund` or `refunded`, never uploaded to ANAF and with no ANAF answer. Invoices waiting for their scheduled automatic submission are included |
+| `efacturaState=rejected` | Outgoing, status `rejected`: refused by ANAF, or the upload failed before ANAF saw it |
+
+`paymentState` differs from `isPaid=false` and `isOverdue=true`, which keep their older meaning: they look at `paidAt` only and can return drafts, cancelled invoices and credit notes.
 
 ## Request
 
@@ -141,6 +160,65 @@ Returns a page of invoices with summary information. Decimal amounts are strings
 
 The number of pages is `ceil(total / limit)`.
 
+### Summary and counts
+
+With `withSummary=1` the response carries three more fields. Without it they are absent and nothing else changes.
+
+```json
+{
+  "summary": {
+    "asOf": "2026-12-16",
+    "period": { "from": "2026-12-01", "to": "2026-12-31" },
+    "outgoing": {
+      "open": [
+        {
+          "currency": "RON",
+          "amount": "86420.00",
+          "invoiceCount": 19,
+          "overdueAmount": "23595.00",
+          "overdueCount": 3,
+          "oldestOverdueDueDate": "2026-09-02"
+        }
+      ],
+      "invoiced": [
+        { "currency": "RON", "net": "64300.00", "invoiceCount": 38 }
+      ]
+    }
+  },
+  "counts": {
+    "all": 38,
+    "draft": 2,
+    "open": 19,
+    "partial": 1,
+    "overdue": 3,
+    "notSent": 1,
+    "rejected": 1
+  },
+  "efacturaStates": {
+    "7c9e6679-7425-40de-944b-e07fc1f90ae7": "validated"
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `summary.asOf` | string | The day "overdue" is measured against (YYYY-MM-DD) |
+| `summary.period` | object | The `from` and `to` of the request, or `null` for an open side |
+| `summary.outgoing`, `summary.incoming` | object | One block per direction: the one in `direction`, or both when it is not set. Money owed to the company and money it owes are never added together |
+| `summary.*.open` | array | Open balance over every issue date, one entry per currency, the company currency first. `amount` and `overdueAmount` are the remaining balance (`total - amountPaid`) with VAT. Same definition as `paymentState=open` |
+| `summary.*.invoiced` | array | Net amount (`subtotal`, without VAT) of the invoices that count, issued in the period, one entry per currency. Credit notes lower it |
+| `counts` | object | How many invoices each quick filter returns for the direction and period of the request, across every currency. Search and the other filters are not applied. `all` counts every invoice of the direction and period. `notSent` and `rejected` are absent when `direction=incoming` |
+| `efacturaStates` | object | Invoice id to its e-Factura state, for the invoices on this page |
+
+Amounts in different currencies are never summed: a company with RON and EUR invoices gets two entries.
+
+The e-Factura states are:
+
+- Outgoing: `draft`, `cancelled`, `not_sent`, `scheduled` (waits for the automatic submission), `processing` (uploaded, no answer yet), `validated`, `rejected`, and `none` for a status outside these.
+- Incoming: `received` (downloaded from the SPV), `imported` (from a file) or `manual` (typed in). Nothing is owed to ANAF for an incoming invoice.
+
+`not_sent` and `scheduled` together are the invoices counted by `counts.notSent`.
+
 ### Invoice object fields
 
 Each item holds, among others, the following fields. See [Get invoice details](/api-reference/invoices/get) for the full object.
@@ -169,6 +247,7 @@ Error bodies have the form `{"error": "message"}`.
 
 | Code | Description |
 |------|-------------|
+| `400` | Unknown `paymentState` or `efacturaState` value |
 | `401` | Missing or invalid authentication token |
 | `403` | The user does not have the permission to view invoices |
 | `404` | Company not found, or the token has no access to it |

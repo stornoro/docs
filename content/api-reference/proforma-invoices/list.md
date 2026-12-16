@@ -28,9 +28,11 @@ Retrieves a paginated list of proforma invoices for the company. Supports filter
 | `dateTo` | string | No | Issue date to, inclusive (YYYY-MM-DD) |
 | `currency` | string | No | Filter by currency code |
 | `convertedToInvoice` | string | No | `yes` for converted proformas only, `no` for the others |
-| `expired` | string | No | `yes` for proformas whose `validUntil` is in the past, `no` for the others |
-| `sort` | string | No | `number`, `issueDate`, `total`, `status`, `createdAt` (default) or `validUntil` |
+| `expired` | string | No | `yes` for proformas whose `validUntil` is in the past, `no` for the others. `unresolved` for proformas past their `validUntil` that were not converted, cancelled or rejected |
+| `expiringSoon` | boolean | No | `1` for proformas whose `validUntil` falls between today and 7 days from today, not converted, cancelled or rejected |
+| `sort` | string | No | `number`, `issueDate`, `total`, `status`, `createdAt` (default) or `validUntil`. Rows with the same value are ordered by id, so a row does not show up on two pages |
 | `order` | string | No | `asc` or `desc` (default: `desc`) |
+| `withSummary` | boolean | No | `1` adds `summary` and `counts` to the response (see below) |
 
 Other query parameters, including `from`, `to` and `clientId`, are ignored.
 
@@ -74,7 +76,9 @@ const data = await response.json();
       "vatTotal": "190.00",
       "total": "1190.00",
       "expiredAt": null,
-      "clientName": "Client SRL"
+      "clientName": "Client SRL",
+      "convertedInvoiceId": null,
+      "convertedInvoiceNumber": null
     }
   ],
   "total": 45,
@@ -104,6 +108,8 @@ const data = await response.json();
 | `currency` | string | Currency of `totals` (the `currency` filter, else the company default) |
 | `distinctCurrencies` | array | Currencies used by the company's proformas |
 | `totals` | object | `subtotal`, `vatTotal` and `total` summed over all proformas matching the filters, as strings |
+| `summary` | object | Only with `withSummary=1`. See [Summary and counts](#summary-and-counts) |
+| `counts` | object | Only with `withSummary=1`. See [Summary and counts](#summary-and-counts) |
 
 There is no page count. Request pages until `data` is empty or `page * limit` reaches `total`.
 
@@ -124,8 +130,40 @@ There is no page count. Request pages until `data` is empty or `page * limit` re
 | `vatTotal` | string | Total VAT amount |
 | `total` | string | Total amount (including VAT) |
 | `expiredAt` | string \| null | ISO 8601 timestamp when the proforma expired |
+| `convertedInvoiceId` | string \| null | Id of the invoice made from this proforma |
+| `convertedInvoiceNumber` | string \| null | Number of that invoice |
 
 The list returns this summary. Use [Get proforma invoice](/api-reference/proforma-invoices/get) for the lines and all other fields.
+
+### Summary and counts
+
+With `withSummary=1` the response also carries the figures shown above the list in the app. Both cover all the company's proformas, deleted ones excepted, and ignore the other query parameters. Amounts are the proforma `total` (with VAT), added up per currency and never across currencies.
+
+```json
+{
+  "summary": {
+    "awaitingResponse": { "count": 6, "totals": [{ "currency": "RON", "amount": "48400.00" }] },
+    "acceptedNotInvoiced": { "count": 2, "totals": [{ "currency": "RON", "amount": "12100.00" }] },
+    "expiringSoon": { "count": 3, "totals": [{ "currency": "RON", "amount": "23000.00" }], "firstValidUntil": "2026-12-19" }
+  },
+  "counts": {
+    "all": 41, "drafts": 2, "awaitingResponse": 6, "acceptedNotInvoiced": 2,
+    "expiringSoon": 3, "expired": 4, "invoiced": 25
+  }
+}
+```
+
+| Block or count | Proformas counted | Same rows as the filter |
+|----------------|-------------------|-------------------------|
+| `all` | All | none |
+| `drafts` | `status` is `draft` | `status=draft` |
+| `awaitingResponse` | `status` is `sent` | `status=sent` |
+| `acceptedNotInvoiced` | `status` is `accepted` and no invoice was made from it | `status=accepted&convertedToInvoice=no` |
+| `expiringSoon` | `validUntil` from today to 7 days from today, not converted, cancelled or rejected | `expiringSoon=1` |
+| `expired` | `validUntil` before today, not converted, cancelled or rejected | `expired=unresolved` |
+| `invoiced` | An invoice was made from it | `convertedToInvoice=yes` |
+
+`totals` in a block lists one entry per currency, largest amount first, and leaves out currencies with no proforma in the block. `firstValidUntil` is the earliest `validUntil` among the expiring proformas (`YYYY-MM-DD`), null when there are none.
 
 ## Error Codes
 
