@@ -34,7 +34,7 @@ GET /api/v1/products
 | `categoryId` | string | No | Category UUID, or `none` for products without a category |
 | `source` | string | No | `anaf_sync` or `manual` |
 | `unused` | boolean | No | `1` returns only products that were never put on an invoice line |
-| `withSummary` | boolean | No | `1` adds `counts` and `lastInvoiced` to the response. Costs two extra queries |
+| `withSummary` | boolean | No | `1` adds `counts`, `lastInvoiced` and `nameVariants` to the response. Costs three extra queries |
 
 ## Response
 
@@ -48,6 +48,7 @@ GET /api/v1/products
 | `limit` | integer | Items per page |
 | `counts` | object | Only with `withSummary`. Products of the whole catalogue under each quick filter: `all`, `active`, `services`, `anaf`, `uncategorized`, `unused`. Not narrowed by `search` or the other filters |
 | `lastInvoiced` | object | Only with `withSummary`. Product UUID to the issue date of its latest invoice, for the products of this page. A product without one is absent. Empty without `invoice.view` |
+| `nameVariants` | object | Only with `withSummary`. Product UUID to the number of invoice line texts grouped under it, for the products of this page that group more than one. See [product aliases](/api-reference/products/aliases) |
 
 ### Product Object
 
@@ -147,6 +148,8 @@ DELETE /api/v1/products/{uuid}
 
 Soft-deletes the product and returns `204 No Content`.
 
+Renaming a product with `PATCH` keeps the new name: automatic grouping never renames a product whose name was set by hand.
+
 ## Errors
 
 | Status Code | Description |
@@ -160,4 +163,6 @@ Error responses have the form `{"error": "message"}`.
 ## Related Endpoints
 
 - [Get product](/api-reference/products/get)
+- [Product aliases and split](/api-reference/products/aliases)
+- [Product grouping suggestions](/api-reference/products/grouping-suggestions)
 - [List product categories](/api-reference/product-categories/list)

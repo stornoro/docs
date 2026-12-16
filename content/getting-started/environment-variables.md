@@ -88,6 +88,21 @@ In development, the message queue and cache use the filesystem/database automati
 | `PUSH_RELAY_URL` | No | `https://hub.storno.ro` (Docker Compose) | Push relay for instances without their own Firebase key; tried before direct FCM. Set it to an empty value to disable the relay and send through `FIREBASE_CREDENTIALS`. |
 | `PUSH_RELAY_SECRET` | No | — | Optional bearer secret for the relay. |
 
+## AI product grouping
+
+Optional. `app:products:ai-group` asks a model which products are the same product worded differently and which category each one goes in, then applies the answer after its own checks. It runs only when you start it; nothing schedules it. With all of these empty the command prints that no provider is set, and nothing else in the app changes. One provider is enough. See [Grouping suggestions](/api-reference/products/grouping-suggestions) for what is sent to the model.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `ANTHROPIC_API_KEY` | No | — | Turns on the Anthropic provider (Claude Messages API). |
+| `ANTHROPIC_MODEL` | No | `claude-haiku-5-5` | Model for the Anthropic provider. |
+| `OPENAI_API_KEY` | No | — | Turns on the OpenAI-compatible provider (`POST {OPENAI_BASE_URL}/chat/completions`). Needs `OPENAI_MODEL`. |
+| `OPENAI_BASE_URL` | No | `https://api.openai.com/v1` | Any server that speaks the OpenAI chat completions API. |
+| `OPENAI_MODEL` | With `OPENAI_API_KEY` | — | Model name. There is no default. |
+| `OLLAMA_BASE_URL` | No | — | Turns on the Ollama provider, for example `http://ollama:11434`. Needs `OLLAMA_MODEL`. |
+| `OLLAMA_MODEL` | With `OLLAMA_BASE_URL` | — | Model name in Ollama. |
+| `AI_PROVIDER` | No | — | `anthropic`, `openai` or `ollama`. Picks one when several are set; without it the order is anthropic, openai, ollama. |
+
 ## Stripe (Payments)
 
 | Variable | Required | Default | Description |
