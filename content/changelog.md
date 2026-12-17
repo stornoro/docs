@@ -7,6 +7,13 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-18: remote signing
+
+### Added
+
+- **Signing from the phone or another computer.** With the token plugged into the computer where the Storno agent runs (1.11.0+), PDF documents can be signed from the mobile and web apps. The PIN is sealed on the device for the agent's key, a request lives 3 minutes, and two wrong PINs in a row lock the feature at the computer. Paid plans. See [remote signing](/api-reference/remote-signing/overview).
+- **State of remote signing over the API.** `GET /api/v1/remote-signing/agents`, `GET /api/v1/remote-signing/requests` and `GET /api/v1/remote-signing/requests/{id}`, with the MCP tools `remote_signing_agents`, `remote_signing_requests` and `remote_signing_request_get`. Read-only for API keys and OAuth tokens, scope `settings.view`.
+
 ## 2026-12-17: invoice exchange rate and VAT mentions
 
 ### Added

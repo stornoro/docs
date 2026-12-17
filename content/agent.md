@@ -156,6 +156,30 @@ A single document can be sent as `"pdf": "<base64>"` instead of `items`; the ans
 
 Verify a signed file with `pdfsig contract-01.signed.pdf` (poppler) or by opening it in Adobe Reader; the certificate chain is the one issued by your provider (Trans Sped, certSIGN, DigiSign, CertDigital), so Reader may ask you to trust the root once.
 
+## Signing from the phone or another computer (agent 1.11.0+)
+
+With the token plugged into your computer and the agent running, you can sign PDF documents from the Storno mobile app or from a browser on another computer. The document is signed on your computer, by your certificate. Available on paid plans.
+
+Switch it on at the computer that holds the token: open Storno in the browser there, Settings, "Semnare de la distanță", and switch it on. It cannot be switched on from the phone or from another computer.
+
+How a signature goes:
+
+1. On the phone, choose the PDF files and type the token PIN.
+2. The app seals the PIN for your computer's key. Storno's servers relay the sealed message and cannot read it.
+3. The agent takes the request, checks that the files are the ones you confirmed (SHA-256), signs them and sends the signed copies back.
+4. The phone shows the signed documents, ready to download or share.
+
+Limits to know:
+
+- The PIN is asked for every request. A PIN remembered on the computer is never used for a remote request.
+- A request is valid for 3 minutes and is used once.
+- A wrong PIN counts against the token, as it does at the computer. One wrong PIN ends the request. After two in a row the agent blocks remote signing, so a third try cannot lock your token. Unlock it from the same Settings page, at the computer.
+- The computer must be on, awake and online, with the token plugged in. The app shows whether it is.
+- Up to 10 PDF files per request, 15 MB each.
+- Certificates that need no PIN (cloud and software certificates) are not offered for remote signing.
+
+Switching off from the Settings page deletes the keys from the computer and disconnects it from the account. You can also disconnect a computer from any device. Every request is recorded in the organization's audit log. The endpoints are described in [remote signing](/api-reference/remote-signing/overview).
+
 ## Automatic monitoring (unattended SPV sync)
 
 Since agent 1.7.0 the agent can check the SPV inbox on its own, without the web app being open. Enable it under **Company → ANAF → Monitorizare SPV automată** after selecting the certificate and entering (or remembering) the PIN:
@@ -180,6 +204,7 @@ Agent endpoints used by the web app: `GET /monitor` (status), `POST /monitor` (e
 - The PIN is kept in memory for the current session only and is redacted from logs. With automatic monitoring enabled it is stored in the OS secure store (Keychain / DPAPI / libsecret) together with the scoped API key; disabling monitoring deletes both.
 - Cloud and software certificates (Windows) are the only ones used without a PIN, and only because they have none: the vendor's driver asks for approval on every operation. Any certificate the agent cannot classify is treated as a token and stays behind the PIN gate.
 - The bundled `agent.storno.ro` certificate serves loopback traffic exclusively.
+- Remote signing is off until switched on at the computer. The agent opens no port for it: it asks the Storno server for requests. It signs only with a PIN sealed for its own key, only the documents whose hashes are inside the sealed message, and locks itself after two wrong PINs.
 
 ### macOS says the app is damaged
 
