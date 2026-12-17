@@ -34,7 +34,7 @@ The Invoice object represents both outgoing (issued by the company) and incoming
 | invoiceTypeCode | InvoiceTypeCode | ✗ | ✓ | Type code for e-invoice submission (standard, reverse_charge, etc.) |
 | deliveryLocation | string | ✗ | ✓ | Delivery address |
 | projectReference | string | ✗ | ✓ | Project or reference number |
-| exchangeRate | decimal | ✗ | ✓ | Exchange rate used (for foreign currencies) |
+| exchangeRate | decimal | ✗ | ✓ | RON per unit of `currency`, stored when a foreign-currency invoice is issued. Null for RON |
 | anafUploadId | string | ✗ | ✓ | ANAF upload ID after submission (Romania only) |
 | anafUploadDate | datetime | ✗ | ✓ | Date/time uploaded to ANAF (Romania only) |
 | anafState | string | ✗ | ✓ | Current state in ANAF system (Romania only) |

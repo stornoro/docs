@@ -103,6 +103,12 @@ Returns `201 Created` with the new declaration object.
 | `companyId` | string | UUID of the company |
 | `dosarId` | string \| null | Always `null` on creation |
 
+## Exchange rates
+
+D300, D301, D390, D392, D393, D394 and D406 are in lei. An invoice in another currency is converted with its `exchangeRate`. When it has none, a storno takes the rate of the original and any other invoice the last BNR rate published before its tax date, the rate [issuing](/api-reference/invoices/issue#exchange-rate) stores. Every line is converted separately and rounded to 2 decimals, half away from zero.
+
+When no rate is available the declaration is not created: the answer is a 400 whose `error` gives the number of invoices per currency. D398 is in euro and has its own rule, described below.
+
 ## D300 (decont de TVA)
 
 `data.rows` is keyed by ANAF's own XML attribute names (`R9_1` = base of row 9, `R9_2` = its VAT, …), in whole lei, so the XML is written exactly as populated and the values can be edited before filing. The form version follows the period (`data.layout`):
@@ -116,7 +122,7 @@ Returns `201 Created` with the new declaration object.
 How invoices are placed:
 
 - **Sales** are taken by issue date. Taxable lines go to the rate's row; category `AE` (or invoice type *taxare inversă*) to row 13 (base only); intra-community goods to row 1, intra-community services and exports to rows 3 / 3.1; exempt with deduction to row 14, exempt without to row 15; OSS (art. 314–315) to row 17; a line at a rate the form no longer has, or an invoice issued to the company's own CUI, is a regularisation (row 16). Category `O` and the margin / travel-agent regimes stay out of the return.
-- **Purchases** are taken by the date they were recorded in Storno. Domestic taxable lines go to rows 24 / 25; a supplier invoice dated before the period, or at an abrogated rate, is a regularisation (row 33). Reverse charge is self-assessed on both sides: domestic `AE` → rows 12 (12.1 / 12.2 by rate) and 26 (26.1 / 26.2); intra-community goods → rows 5 / 5.1 and 20 / 20.1; services from the EU → rows 7 / 7.1 and 22 / 22.1; services from outside the EU → rows 7 and 22. Exempt purchases and imported goods go to row 29. Foreign-currency invoices use the invoice's exchange rate.
+- **Purchases** are taken by the date they were recorded in Storno. Domestic taxable lines go to rows 24 / 25; a supplier invoice dated before the period, or at an abrogated rate, is a regularisation (row 33). Reverse charge is self-assessed on both sides: domestic `AE` → rows 12 (12.1 / 12.2 by rate) and 26 (26.1 / 26.2); intra-community goods → rows 5 / 5.1 and 20 / 20.1; services from the EU → rows 7 / 7.1 and 22 / 22.1; services from outside the EU → rows 7 and 22. Exempt purchases and imported goods go to row 29. Foreign-currency invoices are converted as described in [exchange rates](#exchange-rates).
 - Rows are rounded to whole lei (half up); totals (rows 19, 30, 35, 37, 44, 45) are sums of rows; row 42 of the previous period's D300 is carried into row 42 (`R38_2`) when no refund was requested.
 
 The header the validator requires is filled from the company: declarant (`representative` split into name / first name, `representativeRole`), `caenCode`, the default bank account, `tip_decont` (L / T), the checkboxes (`N`), `temei` (0) and the payment reference `nr_evid` (computed). Missing prerequisites are listed in `data.warnings` (`MISSING_CAEN`, `MISSING_REPRESENTATIVE`, `MISSING_BANK_ACCOUNT`, `UNMAPPED_LINES`); the validator refuses the return without them.
@@ -133,9 +139,9 @@ Monthly, for companies **not registered for VAT** (`vatPayer: false`) that bough
 | outside the EU | goods | left out (import: the VAT is paid in customs), counted in `invoiceCounts.imports` |
 | Romania | any | left out |
 
-Each section carries `nr_doc`, `data_doc` (dd.mm.yyyy), `val_valuta` and `tip_valuta` (the invoice's amount and currency; a currency the form does not list is converted to RON), `curs_valutar` (the invoice's exchange rate, 1 for RON), `baza` (whole lei) and `tva` = base × the standard rate (19 % for invoices dated before 2025-08-01, 21 % after), whole lei, half up. `baza1` … `tva5` are the sums per section and `totalPlata_A` the control sum of all of them; the XML recomputes them from the sections, so a hand-edited table stays consistent. Sections 2 (new means of transport) and 3 (excise goods) are never filled.
+Each section carries `nr_doc`, `data_doc` (dd.mm.yyyy), `val_valuta` and `tip_valuta` (the invoice's amount and currency; a currency the form does not list is converted to RON), `curs_valutar` (the rate from [exchange rates](#exchange-rates), 1 for RON), `baza` (whole lei) and `tva` = base × the standard rate (19 % for invoices dated before 2025-08-01, 21 % after), whole lei, half up. `baza1` … `tva5` are the sums per section and `totalPlata_A` the control sum of all of them; the XML recomputes them from the sections, so a hand-edited table stays consistent. Sections 2 (new means of transport) and 3 (excise goods) are never filled.
 
-The header follows the validator: `d_rec` 0, `mijl_trans` 0, `temei` 2 (an initial return must not use 1), `pers_inreg` 1 (2 when the company holds a VAT code for intra-community acquisitions only), bank name and IBAN of the default bank account, declarant name / first name / role from `representative` and `representativeRole`, and the payment reference `nr_evid` (23 digits: `1030101` + MMYY + `25` + due month/year + `0000` + check digits). Warnings: `COMPANY_IS_VAT_PAYER`, `MISSING_REPRESENTATIVE`, `MISSING_BANK_ACCOUNT`, `UNSUPPORTED_CURRENCY`, `MISSING_EXCHANGE_RATE`, `IMPORTS_EXCLUDED`, `NO_OPERATIONS`.
+The header follows the validator: `d_rec` 0, `mijl_trans` 0, `temei` 2 (an initial return must not use 1), `pers_inreg` 1 (2 when the company holds a VAT code for intra-community acquisitions only), bank name and IBAN of the default bank account, declarant name / first name / role from `representative` and `representativeRole`, and the payment reference `nr_evid` (23 digits: `1030101` + MMYY + `25` + due month/year + `0000` + check digits). Warnings: `COMPANY_IS_VAT_PAYER`, `MISSING_REPRESENTATIVE`, `MISSING_BANK_ACCOUNT`, `UNSUPPORTED_CURRENCY`, `IMPORTS_EXCLUDED`, `NO_OPERATIONS`.
 
 ## D398 (declarația specială de TVA — OSS, regimul UE)
 
@@ -171,7 +177,7 @@ How partners and operations are classified:
 - **Sales**: lines with VAT → `L` at the line's rate; lines without VAT (exempt, 0 %) → `LS`. Intra-community deliveries (category `K`) and exports (`G`) are declared in D390 / customs and only raise the `LIntra` / `PrestIntra` / `Export` flags; reverse-charge sales (`AE`, type `V`) need the goods-code breakdown (op11) Storno does not keep and are reported in `warnings`.
 - **Purchases**: from RO VAT payers with VAT → `A`, without VAT → `AS`; from RO suppliers not registered for VAT (with a CUI) → `N` with the invoice as document (`tip_document` 1). Intra-community acquisitions and imports are not declared in D394; reverse-charge purchases (`C`) and purchases from private persons need op11 and are reported in `warnings`. Suppliers applying VAT on collection cannot be told apart, so their invoices are declared as `A` (not `AI`).
 - Invoices to / from the company's own CUI and simplified invoices are left out; a partner with a wrong CUI check digit or without identifier is left out and reported.
-- Rows are rounded to whole lei (half up) after grouping; the summaries are sums of rows. Foreign-currency invoices use the invoice's exchange rate.
+- Rows are rounded to whole lei (half up) after grouping; the summaries are sums of rows. Foreign-currency invoices are converted as described in [exchange rates](#exchange-rates).
 
 Warnings: `MISSING_CAEN`, `MISSING_REPRESENTATIVE`, `MISSING_ADDRESS`, `MISSING_PHONE` (the validator refuses the declaration without them), `PARTNER_WITHOUT_ID`, `PARTNER_INVALID_CUI`, `PARTNER_WITHOUT_COUNTY`, `REVERSE_CHARGE_SALES_SKIPPED`, `REVERSE_CHARGE_PURCHASES_SKIPPED`, `INDIVIDUAL_SUPPLIER_SKIPPED`, `UNSUPPORTED_RATE`, `VAT_ON_COLLECTION_BY_INVOICE`.
 
@@ -233,7 +239,7 @@ Errors have the body `{"error": "message"}`.
 
 | Status Code | Description |
 |-------------|-------------|
-| 400 | `type`, `year` or `month` is missing, or the D100 period rule above failed |
+| 400 | `type`, `year` or `month` is missing, the D100 period rule above failed, or foreign currency invoices of the period have no exchange rate and none is available |
 | 401 | Missing or invalid authentication token |
 | 403 | The caller lacks the `declaration.submit` permission |
 | 404 | The company was not found |

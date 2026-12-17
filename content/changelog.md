@@ -7,6 +7,20 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-17: invoice exchange rate and VAT mentions
+
+### Added
+
+- **Exchange rates for a date.** `GET /api/v1/exchange-rates?date=YYYY-MM-DD` and the MCP tool `exchange_rates_list` return the rates an invoice with that tax date uses. See [exchange rates](/api-reference/exchange-rates/rates).
+- **VAT mentions on the PDF.** Invoices and proformas with reverse charge print "Taxare inversă", in the language of the document. Exempt, margin scheme, intra-Community, export and not-subject lines print their mention too. See [invoice PDF](/api-reference/invoices/pdf).
+
+### Changed
+
+- **The exchange rate is fixed at issue.** `exchangeRate` is no longer left null when a foreign-currency invoice is issued without one: it gets the last BNR rate published before the tax date. A rate you send still wins. On update, `null` clears the rate, and a change of currency or tax date drops it. See [issue](/api-reference/invoices/issue#exchange-rate).
+- **Older invoices without a rate.** Their PDF and XML use the rate of the invoice date instead of the rate of the day they are generated.
+- **Declarations convert every foreign currency invoice.** D300, D301, D394 and D406 counted an invoice without `exchangeRate` 1 to 1; they now use the rate of its tax date. D390, D392 and D393 added up amounts in the invoice currency; they are now in lei. When no rate is available, creating or recalculating the declaration answers 400 and the D301 warning `MISSING_EXCHANGE_RATE` is gone. See [exchange rates](/api-reference/declarations/create#exchange-rates).
+- **Received invoices keep the supplier's rate.** When the e-Factura XML gives the VAT in lei too, the sync stores the rate it implies in `exchangeRate`.
+
 ## 2026-12-12: sign-ups reach Meta only with cookie consent
 
 ### Changed

@@ -32,7 +32,7 @@ POST /api/v1/invoices
 | `issueDate` | string | No | Invoice issue date (YYYY-MM-DD). Defaults to today. A future date is refused with `400` |
 | `dueDate` | string | No | Payment due date (ISO 8601: YYYY-MM-DD) |
 | `currency` | string | No | ISO 4217 currency code (default: RON) |
-| `exchangeRate` | number | No | Exchange rate (no default) |
+| `exchangeRate` | number | No | RON per unit of `currency`. Leave it out to use the BNR rate: when the invoice is issued, Storno stores the last rate BNR published before the tax date. See [exchange rate](/api-reference/invoices/issue#exchange-rate) |
 | `invoiceTypeCode` | string | No | One of `standard`, `reverse_charge`, `exempt_with_deduction`, `services_art_311`, `sales_art_312`, `non_taxable`, `special_regime_art_314_315`, `non_transfer`, `simplified`, `services_art_278`, `exempt_art_294_ab`, `exempt_art_294_cd`, `self_billing`. No default. Any other value is refused with `400` |
 | `notes` | string | No | Public notes visible to client |
 | `paymentTerms` | string | No | Payment terms description |

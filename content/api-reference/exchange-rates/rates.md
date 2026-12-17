@@ -23,6 +23,12 @@ Get the latest exchange rates from BNR. Rates are updated daily (typically aroun
 |------|------|----------|-------------|
 | Authorization | string | Yes | Bearer token for authentication |
 
+### Query parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| date | string | No | `YYYY-MM-DD`. Returns the rates an invoice with this tax date uses: the last ones BNR published before that day. Without it, the latest rates |
+
 ### Response
 
 ```json
@@ -84,6 +90,7 @@ Common currencies include:
 
 | Status | Description |
 |--------|-------------|
+| 400 | `date` is not a valid `YYYY-MM-DD` date |
 | 401 | Unauthorized - invalid authentication |
 | 503 | The rates could not be loaded. The body is `{"error": "message"}` |
 
@@ -92,5 +99,5 @@ Common currencies include:
 - Rates are cached and updated once daily from BNR
 - BNR typically publishes rates around 13:00 EET on business days
 - On weekends and holidays, the last available rates are returned
-- Rates are used for invoice currency conversion
+- An invoice stores the rates returned for its tax date with `date`, not the latest ones
 - All rates are expressed as: 1 foreign currency = X RON

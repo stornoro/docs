@@ -39,7 +39,7 @@ All fields are optional — only include the fields you want to update.
 | `issueDate` | string | Invoice issue date (ISO 8601: YYYY-MM-DD) |
 | `dueDate` | string | Payment due date (ISO 8601: YYYY-MM-DD) |
 | `currency` | string | ISO 4217 currency code |
-| `exchangeRate` | number | Exchange rate |
+| `exchangeRate` | number | RON per unit of `currency`, or `null` to go back to the BNR rate. Without this field, a change of currency, `issueDate` or `taxPointDate` that moves the tax date drops the stored rate. See [exchange rate](/api-reference/invoices/issue#exchange-rate) |
 | `scheduledEmailAt` | string | ISO 8601 date and time to email the invoice after issue, or `null` to cancel |
 | `invoiceTypeCode` | string | One of the values listed in [Create invoice](/api-reference/invoices/create), or `null` to clear |
 | `notes` | string | Public notes visible to client |

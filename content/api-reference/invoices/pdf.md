@@ -100,6 +100,7 @@ The generated PDF includes:
 ### Totals section
 - Subtotal (before VAT)
 - VAT breakdown by rate
+- VAT in RON for a foreign-currency invoice, at the [rate stored on the invoice](/api-reference/invoices/issue#exchange-rate)
 - Total amount due
 - Amount paid (if any)
 - Balance remaining
@@ -108,6 +109,7 @@ The generated PDF includes:
 - Payment terms and due date
 - Bank account details
 - Notes and mentions
+- VAT mention, from the VAT category of the lines: reverse charge (`AE`, or `invoiceTypeCode` `reverse_charge`), exempt (`E`), margin scheme (`E` with `services_art_311` or `sales_art_312`), intra-Community supply (`K`), export (`G`), not subject to VAT (`O`). It is printed in the language of the invoice and left out when `notes` or `mentions` already say it
 - Legal footer text
 - Page numbers
 

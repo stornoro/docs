@@ -38,6 +38,17 @@ The endpoint takes no body.
 
 An issued invoice that has not been uploaded to ANAF can still be edited. It cannot be deleted; it can be cancelled until it is uploaded.
 
+### Exchange rate
+
+An invoice in a currency other than RON gets its `exchangeRate` when it is issued, and the PDF, the XML and the declarations use that value from then on.
+
+- A rate sent on create or update is kept as sent.
+- Otherwise Storno stores the last rate BNR published before the tax date. The tax date is `taxPointDate` when it is earlier than `issueDate`, otherwise `issueDate`. The rate BNR publishes on a given day applies from the next day (Codul fiscal art. 290 alin. (2), Norme metodologice pct. 35 alin. (1)).
+- A document with a parent in the same currency takes the rate of the parent, so it reverses the same amounts in RON.
+- If BNR and the ECB cannot be reached, the invoice is issued with `exchangeRate` null.
+
+Use [`GET /api/v1/exchange-rates?date=`](/api-reference/exchange-rates/rates) to see the rate of a day. Older invoices can have `exchangeRate` null; their PDF uses the rate of their own tax date.
+
 ## Automatic e-Factura submission
 
 Issuing does not send the invoice to ANAF at once, but it schedules the submission when both conditions hold:

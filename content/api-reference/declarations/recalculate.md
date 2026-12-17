@@ -83,7 +83,7 @@ Errors have the body `{"error": "message"}`.
 
 | Status Code | Description |
 |-------------|-------------|
-| 400 | The declaration is not in `draft` status, or its type has no populator |
+| 400 | The declaration is not in `draft` status, its type has no populator, or foreign currency invoices of the period have no [exchange rate](/api-reference/declarations/create#exchange-rates) and none is available |
 | 401 | Missing or invalid authentication token |
 | 403 | The caller lacks the `declaration.submit` permission |
 | 404 | Declaration not found or it belongs to another company |
