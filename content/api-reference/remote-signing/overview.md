@@ -74,7 +74,7 @@ These need a signed-in session and are used by the web and mobile apps.
 |---|---|---|
 | `POST` | `/api/v1/remote-signing/agents` | Register the agent of this computer. Returns its API key once |
 | `DELETE` | `/api/v1/remote-signing/agents/{id}` | Disconnect a computer. Its key stops working, waiting requests are cancelled |
-| `POST` | `/api/v1/remote-signing/requests` | Send a request: multipart with `id`, `agentId`, `certificateId`, `sealed`, `visible`, `placement`, `files[]` |
+| `POST` | `/api/v1/remote-signing/requests` | Send a request: multipart with `id`, `agentId`, `certificateId`, `sealed`, `visible`, `placement`, `files[]`, and optionally `names[]` (file names in the same order, for clients that cannot control the multipart file name) |
 | `POST` | `/api/v1/remote-signing/requests/{id}/cancel` | Withdraw a request the computer has not taken yet |
 | `GET` | `/api/v1/remote-signing/requests/{id}/documents/{documentId}/download` | The signed PDF |
 
