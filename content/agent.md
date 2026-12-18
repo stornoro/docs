@@ -165,18 +165,19 @@ Switch it on at the computer that holds the token: open Storno in the browser th
 How a signature goes:
 
 1. On the phone, choose the PDF files and type the token PIN.
-2. The app seals the PIN for your computer's key. Storno's servers relay the sealed message and cannot read it.
-3. The agent takes the request, checks that the files are the ones you confirmed (SHA-256), signs them and sends the signed copies back.
-4. The phone shows the signed documents, ready to download or share.
+2. The first time, the phone shows a short code. Compare it with the code on the Settings page at your computer and confirm. From then on the phone remembers your computer's key and warns you if it changes.
+3. The app seals the PIN for your computer's key. Storno's servers relay the sealed message and cannot read it.
+4. The agent takes the request, checks that the files, the certificate and the signature position are the ones you confirmed, signs them and sends the signed copies back.
+5. The phone shows the signed documents, ready to download or share.
 
 Limits to know:
 
 - The PIN is asked for every request. A PIN remembered on the computer is never used for a remote request.
 - A request is valid for 3 minutes and is used once.
-- A wrong PIN counts against the token, as it does at the computer. One wrong PIN ends the request. After two in a row the agent blocks remote signing, so a third try cannot lock your token. Unlock it from the same Settings page, at the computer.
+- A wrong PIN counts against the token, as it does at the computer. One failed attempt ends the request. After two in a row with the same certificate the agent blocks remote signing, so a third try cannot lock your token. Unlock it from the same Settings page, at the computer. Switching the feature off and on does not lift the block.
 - The computer must be on, awake and online, with the token plugged in. The app shows whether it is.
-- Up to 10 PDF files per request, 15 MB each.
-- Certificates that need no PIN (cloud and software certificates) are not offered for remote signing.
+- Up to 10 PDF files per request, 15 MB each and 20 MB together.
+- Only tokens whose PIN the agent can enforce are offered. On macOS that means tokens used through their PKCS#11 driver; certificates in the Keychain, cloud certificates and software certificates are not offered.
 
 Switching off from the Settings page deletes the keys from the computer and disconnects it from the account. You can also disconnect a computer from any device. Every request is recorded in the organization's audit log. The endpoints are described in [remote signing](/api-reference/remote-signing/overview).
 

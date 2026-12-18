@@ -14,14 +14,15 @@ Available on paid plans. Needs agent 1.11.0 or newer.
 ## What protects the signature
 
 - **The PIN is asked every time.** The agent does not use a PIN remembered on the computer for a remote request.
-- **The server cannot read the PIN.** The device seals it for the agent's public key (NaCl box, Curve25519). The sealed message also names the request and the SHA-256 of every document the person confirmed, so the agent refuses a document that was swapped on the way.
+- **The server cannot read the PIN.** The device seals it for the agent's public key (NaCl box, Curve25519). The sealed message also names the request, the SHA-256 of every document, the certificate and the signature position, so the agent refuses anything that was changed on the way.
+- **The device remembers the computer's key.** The first time, the person compares a short code shown on the phone with the one on the computer. A key that changes later is flagged before any PIN is typed.
 - **A request lives 3 minutes** and is handed to the agent once. After it ends, the sealed PIN and the uploaded files are deleted. Signed copies are kept 30 days for download.
-- **Wrong PINs block the feature before they block the token.** One wrong PIN ends the request. Two in a row lock remote signing until someone unlocks it at the computer.
+- **Failed attempts block the feature before they block the token.** One failed attempt ends the request. Two in a row with the same certificate lock remote signing until someone unlocks it at the computer.
 - **Switching on happens at the computer.** Only the web app open on the computer that runs the agent can register it, and it can be switched off from there or disconnected from any device.
-- **API keys and OAuth tokens cannot send requests.** They can read the state with the `settings.view` scope, nothing more.
+- **API keys, OAuth tokens and Stripe App tokens cannot send requests.** They can read the state with the `settings.view` scope, nothing more.
 - **Every request is written to the audit log** with the documents' hashes, the outcome, the IP address and the device.
 
-Only the person who registered a computer can send requests to it. Certificates that need no PIN are refused.
+Only the person who registered a computer can send requests to it. Certificates whose PIN the agent cannot enforce are not offered.
 
 ## Read the state
 
@@ -35,6 +36,7 @@ GET /api/v1/remote-signing/agents
   "ttlSeconds": 180,
   "maxDocuments": 10,
   "maxFileBytes": 15728640,
+  "maxTotalBytes": 20971520,
   "data": [
     {
       "id": "0193f0c2-7a10-7c3e-9b1d-5f2a6c0e4d11",
@@ -76,7 +78,7 @@ These need a signed-in session and are used by the web and mobile apps.
 | `POST` | `/api/v1/remote-signing/requests/{id}/cancel` | Withdraw a request the computer has not taken yet |
 | `GET` | `/api/v1/remote-signing/requests/{id}/documents/{documentId}/download` | The signed PDF |
 
-A request takes 1 to 10 PDF files of at most 15 MB each.
+A request takes 1 to 10 PDF files of at most 15 MB each and 20 MB together.
 
 ### Request states
 
@@ -102,5 +104,6 @@ A request takes 1 to 10 PDF files of at most 15 MB each.
 | 409 | `CERTIFICATE_UNAVAILABLE` | The token is not plugged in |
 | 409 | `DUPLICATE_REQUEST` | The `id` was used before |
 | 413 | `FILE_TOO_LARGE` | A file is over 15 MB |
+| 413 | `TOTAL_TOO_LARGE` | The files are over 20 MB together |
 | 422 | `FILE_TYPE` | A file is not a PDF |
 | 429 | `TOO_MANY_REQUESTS` | Three requests are already waiting |
