@@ -220,7 +220,7 @@ Foreign e-invoice providers (XRechnung, SDI, KSeF, Factur-X) require API credent
 
 ### Credential Management
 
-1. **Settings > E-Invoice Providers** — configure credentials for each provider
+1. **Settings > Connections > e-Factura Providers** — configure credentials for each provider
 2. Credentials are encrypted at rest using `libsodium` symmetric encryption
 3. API responses return masked values (e.g., `****ab12`) — raw credentials are never exposed
 4. Password fields show "leave empty to keep current" when editing existing configs

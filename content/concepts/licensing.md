@@ -51,7 +51,7 @@ A **license key** connects your instance to your SaaS subscription and unlocks t
 
 ### 1. Generate
 
-The organization owner generates license keys from the SaaS dashboard (**Settings → Licensing**) or via the API (`POST /api/v1/licensing/keys`). Each key is a signed JWT containing the plan, features, and expiration.
+The organization owner generates license keys from the SaaS dashboard (**Settings → Organization → License keys**) or via the API (`POST /api/v1/licensing/keys`). Each key is a signed JWT containing the plan, features, and expiration.
 
 ### 2. Configure
 

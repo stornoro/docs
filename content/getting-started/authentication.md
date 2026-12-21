@@ -175,7 +175,7 @@ curl https://api.storno.ro/api/v1/me \
 
 For programmatic or long-lived access, you can use API keys instead of JWT tokens. API keys use scoped permissions and are ideal for CI/CD pipelines, scripts, and integrations.
 
-Create an API key via the [Create API token](/api-reference/api-keys/create) endpoint or from the web application under **Settings > API Keys**.
+Create an API key via the [Create API token](/api-reference/api-keys/create) endpoint or from the web application under **Settings > Developers > API Keys**.
 
 {% callout type="warning" %}
 API keys must be sent **without** the `Bearer` prefix. The `Bearer` prefix is reserved for JWT tokens.

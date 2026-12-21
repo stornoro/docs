@@ -7,6 +7,17 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-21: Settings reorganized in the apps
+
+### Changed
+
+- **One Settings area in the web app.** The sidebar groups Settings, Data and Integrations became a single Settings entry with seven groups: My account, Organization, Company, Documents, Connections, Developers and Data. `/settings` is an overview of all pages. The page addresses did not change, so existing links keep working.
+- **Security has its own page.** Password, passkeys, two-factor authentication and account deletion moved from the profile to `/settings/security`.
+- **Imported collections in one page.** Courier statements, bank statements and marketplace reports are tabs of `/settings/collections`. The old addresses redirect to the matching tab.
+- **Mobile app.** Bank accounts, document series, VAT rates, email templates, API keys, OAuth2 apps, team, organization and remote signing moved from the Menu into Settings, grouped the same way. The Menu search still finds them.
+
+The API is unchanged.
+
 ## 2026-12-18: remote signing
 
 ### Added

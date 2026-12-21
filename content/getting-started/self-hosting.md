@@ -141,8 +141,8 @@ A license key connects your self-hosted instance to your Storno.ro subscription 
 ### Obtaining a License Key
 
 1. Log in to [app.storno.ro](https://app.storno.ro)
-2. Go to **Settings → Billing**
-3. Go to **Settings → Licensing** and generate a new key
+2. Go to **Settings → Organization → Subscription** and pick a plan
+3. Go to **Settings → Organization → License keys** and generate a new key
 5. Copy the key and paste it in your `.env` file as `LICENSE_KEY`
 
 ### How Validation Works
