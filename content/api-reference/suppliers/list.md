@@ -27,7 +27,7 @@ GET /api/v1/suppliers
 | `page` | integer | No | Page number (default: 1) |
 | `limit` | integer | No | Items per page (default: 10, maximum: 20) |
 | `search` | string | No | Words in any order, matched against name, CIF, VAT code, email and registration number. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
-| `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity`, `name` or `openBalance` (largest open balance first, then name). Each order ends on the supplier id, so consecutive pages never overlap. An unknown value falls back to `recent` |
+| `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity`, `name` or `openBalance` (largest open balance first, then name). `mostInvoiced` and `mostInvoices` order by the net amount and the invoice count of the last 12 months, `recentActivity` by the last issued invoice, and none of them counts drafts, cancelled or rejected invoices or proformas. Each order ends on the supplier id, so consecutive pages never overlap. An unknown value falls back to `recent` |
 | `vatPayer` | string | No | `yes` or `no` |
 | `hasInvoices` | string | No | `active` (at least one incoming invoice) or `dormant` (none) |
 | `source` | string | No | `anaf_sync` or `manual` |

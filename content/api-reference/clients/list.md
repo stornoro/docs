@@ -28,7 +28,7 @@ GET /api/v1/clients
 | `limit` | integer | No | Items per page (default: 10, maximum: 20) |
 | `search` | string | No | Words in any order, matched against name, CUI, CNP, VAT code, email, ID number, registration number, client code and contact person. See [how text is matched](/api-reference/search/overview#how-text-is-matched) |
 | `country` | string | No | Filter by country code |
-| `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity`, `name` or `openBalance` (largest open balance first, then name). Each order ends on the client id, so consecutive pages never overlap. An unknown value falls back to `recent` |
+| `sort` | string | No | `recent` (default), `mostInvoiced`, `mostInvoices`, `recentActivity`, `name` or `openBalance` (largest open balance first, then name). `mostInvoiced` and `mostInvoices` order by the net amount and the invoice count of the last 12 months, `recentActivity` by the last issued invoice, and none of them counts drafts, cancelled or rejected invoices or proformas. Each order ends on the client id, so consecutive pages never overlap. An unknown value falls back to `recent` |
 | `vatPayer` | string | No | `yes` or `no` |
 | `hasInvoices` | string | No | `active` (at least one outgoing invoice) or `dormant` (none) |
 | `source` | string | No | `anaf_sync` or `manual` |
