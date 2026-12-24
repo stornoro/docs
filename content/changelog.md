@@ -7,6 +7,13 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-24: API usage for the instance admin
+
+### Added
+
+- **API usage in the admin area.** A super admin sees which routes are called, through which channel (web, mobile, API key, OAuth app, anonymous), by which caller, and which callers hit the rate limit, fail authentication, mostly get errors or send 3,000 requests in an hour. `GET /api/v1/admin/api-usage`, `GET /api/v1/admin/api-usage/actors` and `GET /api/v1/admin/api-usage/credentials/{id}`, with the MCP tools `admin_api_usage`, `admin_api_usage_actors` and `admin_api_usage_credential`. Counters are kept per UTC hour for 90 days and start with this release. See [API usage](/api-reference/admin/api-usage).
+- **Self-hosted.** The counting costs two small writes per request, after the response is sent. `API_USAGE_TRACKING=0` turns it off.
+
 ## 2026-12-21: Settings reorganized in the apps
 
 ### Changed
