@@ -84,6 +84,7 @@ The example is shortened. The real response has an entry for every event type be
 | `spv.unpaid_balance` | SPV reports an unpaid balance |
 | `token.expiring_soon` | An ANAF token needs re-authorization soon |
 | `token.refresh_failed` | An ANAF token could not be refreshed |
+| `token.missing` | A company with sync enabled has no valid ANAF token. Sent once, then again only after a token has worked in between |
 | `fiscal.deadline` | A fiscal deadline is near |
 | `declaration.draft_ready` | A declaration draft is ready |
 | `declaration.payment_due` | A declaration payment is due |

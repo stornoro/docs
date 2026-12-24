@@ -210,7 +210,7 @@ The registry accepts 16 event types in 5 categories. Retrieve the list from the 
 |-------|-------------|---------------|
 | `sync.started` | An ANAF sync run started | `total` |
 | `sync.completed` | An ANAF sync run finished | `stats` (`newInvoices`, `skippedDuplicates`, `newClients`, `newProducts`, `newSeries`, `expired`, `errors`) |
-| `sync.error` | An ANAF sync run reported errors | `errors`, `companyId` |
+| `sync.error` | An ANAF sync run reported errors. A missing ANAF token is reported once, not on every run | `errors`, `companyId` |
 
 ### Payment events
 
