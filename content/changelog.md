@@ -7,6 +7,13 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-25: routes per user and per IP in API usage
+
+### Added
+
+- **Routes for every caller.** The API usage page opens the route list for a signed-in user or an anonymous IP address too, not only for an API key or an OAuth client. `GET /api/v1/admin/api-usage/actors/{type}/{id}` and the MCP tool `admin_api_usage_actor`. See [API usage](/api-reference/admin/api-usage#get-caller-usage).
+- Routes of users and IP addresses are counted from this release on. Their totals for earlier hours stay, without the split per route.
+
 ## 2026-12-24: API usage for the instance admin
 
 ### Added

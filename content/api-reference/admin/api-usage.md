@@ -236,13 +236,95 @@ The answer returns the same limits in `thresholds`: `authFailures` (20), `errorR
 
 ---
 
+## Get Caller Usage
+
+```http
+GET /api/v1/admin/api-usage/actors/{type}/{id}
+```
+
+The routes one caller used, with its own time series. Works for every caller type: an API key, an OAuth client, a signed-in user or an anonymous IP address.
+
+Routes of users and IP addresses are counted from version 2.7.99 on. For hours before that release their `routes` list covers fewer requests than `actor.hits`.
+
+### Headers
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| Authorization | string | Yes | Bearer token (SUPER_ADMIN required) |
+
+### Path Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| type | string | Yes | `api_key`, `oauth`, `user` or `ip`, the `type` of a row from [List Callers](#list-callers) |
+| id | string | Yes | The `id` of that row: a UUID, or the IPv4 or IPv6 address when `type` is `ip` |
+
+### Query Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| hours | integer | No | Window in hours, 1 to 2160 (default: 24) |
+
+### Response
+
+```json
+{
+  "hours": 24,
+  "from": "2026-12-24T09:00:00+00:00",
+  "to": "2026-12-25T09:00:00+00:00",
+  "actor": {
+    "type": "ip",
+    "id": "203.0.113.7",
+    "hits": 240,
+    "denied": 212,
+    "flags": ["auth_failures", "error_rate"],
+    "label": "203.0.113.7"
+  },
+  "series": [
+    { "bucket": "2026-12-24T09:00:00+00:00", "hits": 40, "errors": 38 }
+  ],
+  "routes": [
+    {
+      "route": "jwt_auth",
+      "path": "/api/auth",
+      "method": "POST",
+      "hits": 212,
+      "share": 0.8833,
+      "clientErrors": 212,
+      "serverErrors": 0,
+      "throttled": 0,
+      "avgMs": 31
+    }
+  ]
+}
+```
+
+### Response Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| hours, from, to | | Window used, as in [Get Route Usage](#get-route-usage) |
+| actor | object | The same row [List Callers](#list-callers) returns for this caller (shortened in the example). All counts are zero when the caller made no request in the window |
+| series | array | Requests and errors per time bucket, zero-filled. Hourly up to 72 hours, daily above |
+| routes | array | The routes this caller used, with the same fields as in [Get Route Usage](#get-route-usage). `share` is the fraction of the caller's own requests |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400 | `id` does not fit `type`: not a UUID, or not an IP address for `ip` |
+| 401 | Missing or invalid token |
+| 403 | The user is not a super admin |
+
+---
+
 ## Get Credential Usage
 
 ```http
 GET /api/v1/admin/api-usage/credentials/{id}
 ```
 
-The routes one API key or OAuth client called, with its own time series.
+The routes one API key or OAuth client called, with its own time series. Same answer as [Get Caller Usage](#get-caller-usage), for when only the credential id is known.
 
 ### Headers
 
