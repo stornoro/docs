@@ -7,6 +7,14 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-27: background workers wait before a restart
+
+### Fixed
+
+- **Self-hosted: 100% CPU with nobody using the app.** From 2.7.53 to 2.7.99 a background worker that could not start, for instance while Redis was unreachable, was started again at once, hundreds of times a minute. On a small server this took all the CPU and the app answered 504. A worker that fails now waits 15 seconds before the next start. Upgrade to 2.7.100. See [self-hosting](/getting-started/self-hosting#troubleshooting).
+
+The API is unchanged.
+
 ## 2026-12-25: routes per user and per IP in API usage
 
 ### Added

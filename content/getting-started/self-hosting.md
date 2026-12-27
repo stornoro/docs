@@ -399,6 +399,31 @@ docker compose exec backend php bin/console app:user:lock-password demo@yourdoma
 
 You can still set a new password with `app:user:change-password --email=demo@yourdomain.com`. The user file in the admin area shows `passwordLocked`.
 
+### CPU at 100% or 504 Gateway Timeout with nobody using the app
+
+Releases 2.7.53 to 2.7.99 restart a background worker at once when it cannot start, for instance
+while Redis is unreachable. The restarts alone can take all the CPU of a small server. From
+2.7.100 a failed worker waits 15 seconds before the next start.
+
+```bash
+# More than a handful of starts in a minute means a worker is in a start loop
+docker compose logs --since 1m backend | grep -c spawned
+
+# The lines before each "exited" give the reason
+docker compose logs --tail 80 backend
+
+# Redis and the database must be up and healthy
+docker compose ps
+```
+
+Fix the reason the worker cannot start, then upgrade. To free the server in the meantime, stop
+the workers. Scheduled jobs, e-Factura sync and emails wait until you start them again:
+
+```bash
+docker compose exec backend supervisorctl stop messenger: scheduler:
+docker compose exec backend supervisorctl start messenger: scheduler:
+```
+
 ### License validation fails
 
 ```bash
