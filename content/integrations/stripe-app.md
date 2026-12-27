@@ -123,6 +123,15 @@ When a match is found, the app displays the full client details and invoice hist
 3. When Stripe marks the invoice paid (the `invoice.paid` webhook), the payment is recorded against the e-invoice
 4. If auto mode is off, you can trigger creation manually from the payment detail view, the Stripe invoice detail view, or per billing cycle in the subscription detail view
 
+### Amounts
+
+The invoice in Storno.ro has the same total as the Stripe invoice. Each line carries what the customer pays for it in Stripe, with discounts and Stripe taxes in it, as a price that includes VAT. Storno.ro then works out the VAT inside that price from the table below.
+
+- A Stripe invoice of 336.00 RON, for a seller registered for VAT at 21%, becomes 277.69 RON plus 58.31 RON VAT.
+- A coupon lowers the lines it applies to.
+- A line keeps its quantity when its amount divides evenly. Otherwise it becomes one unit with the full amount, and the Stripe description still names the quantity.
+- A payment from `invoice.paid` is recorded with the amount and the date of the Stripe payment.
+
 ### VAT and customers outside Romania
 
 The VAT on an invoice created from Stripe follows the company connected in Storno.ro and the customer's country:

@@ -7,6 +7,19 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-27: Stripe app, totals equal to the Stripe invoice
+
+### Changed
+
+- **Stripe app.** An invoice created from Stripe now has the total of the Stripe invoice. Line amounts are taken with discounts and Stripe taxes in them, as prices that include VAT, and the VAT is worked out inside that amount. Before, the company's VAT was added on top of the Stripe amount and discounts were left out. See [Amounts](/integrations/stripe-app#amounts).
+
+### Fixed
+
+- **Stripe app, payments.** A payment from `invoice.paid` is recorded with the date of the Stripe payment, and no longer leaves the invoice partly paid because of the VAT added on top.
+- **Stripe app, Auto mode.** When creating, issuing or sending an invoice fails for a temporary reason, the webhook answers with an error and Stripe delivers the event again. The second delivery continues from where the first one stopped and never creates a second invoice.
+
+The API is unchanged.
+
 ## 2026-12-27: Stripe app, line prices in Auto mode
 
 ### Fixed
