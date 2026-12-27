@@ -7,6 +7,14 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-27: Stripe app, line prices in Auto mode
+
+### Fixed
+
+- **Stripe app, Auto mode.** An invoice created from a Stripe `invoice.finalized` event took the total of each line as its unit price, so a line with a quantity above 1 was multiplied by the quantity twice. The unit price is now read from the line, or worked out from the line total and the quantity. Invoices created with "Create e-invoice" in the app were not affected.
+
+The API is unchanged.
+
 ## 2026-12-27: fiscal code of clients not registered for VAT, on import
 
 ### Fixed
