@@ -7,6 +7,14 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-27: fiscal code of clients not registered for VAT, on import
+
+### Fixed
+
+- **Fiscal code and trade register number were swapped.** For a party with no `PartyTaxScheme` (not registered for VAT), an imported e-Factura XML gave the client the trade register number as fiscal code and the fiscal code as registration number, when the issuer wrote the register number in `PartyIdentification/ID` and the fiscal code in `PartyLegalEntity/CompanyID`. The import now takes as fiscal code the value written like one, and as registration number the value written like a trade register number. A client whose `PartyLegalEntity/CompanyID` only repeats the fiscal code no longer gets it as registration number.
+
+The API is unchanged.
+
 ## 2026-12-27: background workers wait before a restart
 
 ### Fixed
