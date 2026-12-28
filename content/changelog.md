@@ -7,6 +7,18 @@ description: API version history and breaking changes.
 
 All notable changes to the Storno.ro API are documented here.
 
+## 2026-12-28: Stripe app, invoice series by metadata
+
+### Added
+
+- **Stripe app, series.** The app settings can map a Stripe metadata value to an invoice series, so one Stripe account that sells several products keeps a series for each. The value is read from the invoice line, then the subscription, then the invoice. See [Invoice series](/integrations/stripe-app#invoice-series). The settings screen arrives with the next version of the app.
+
+### Fixed
+
+- **Stripe app, confirmation text.** With Auto mode off, "Create e-invoice" and the storno for a refund create a draft and send nothing. The confirmation said the document would be sent to ANAF in both modes. It now follows Auto mode.
+
+The API is unchanged.
+
 ## 2026-12-27: Stripe app, totals equal to the Stripe invoice
 
 ### Changed

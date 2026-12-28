@@ -27,6 +27,7 @@ The main dashboard shows your invoice pipeline at a glance:
 
 - Status counts: validated, in progress, rejected, issued, draft
 - Auto mode toggle
+- Series by Stripe metadata (see [Invoice series](#invoice-series))
 - Tabbed filtering: All, In progress, Errors
 - Recent invoices with amounts and status
 
@@ -131,6 +132,23 @@ The invoice in Storno.ro has the same total as the Stripe invoice. Each line car
 - A coupon lowers the lines it applies to.
 - A line keeps its quantity when its amount divides evenly. Otherwise it becomes one unit with the full amount, and the Stripe description still names the quantity.
 - A payment from `invoice.paid` is recorded with the amount and the date of the Stripe payment.
+
+### Invoice series
+
+An invoice created from Stripe takes the default invoice series of the company. To keep a separate series for each product you sell from one Stripe account, map a Stripe metadata value to a series in the app settings:
+
+1. Enter the metadata key, for example `app`.
+2. Next to each series, enter the values that select it, separated by commas. With series `ALF` and `BET`, the value `alpha` can select `ALF` and `beta` can select `BET`.
+3. Save.
+
+The value is read from the invoice line first, then from the subscription, then from the invoice itself. Stripe copies the metadata of a subscription onto the lines of its invoices, so a key set on the subscription is enough. Metadata set only on the product is not read.
+
+- Values are compared without regard to upper and lower case.
+- An invoice with no value, or with a value that is not mapped, takes the default series.
+- A storno invoice created for a refund takes the series of the invoice it reverses.
+- Only active invoice series of the connected company can be mapped.
+
+The confirmation shown before "Create e-invoice" follows Auto mode. With Auto mode off, the app creates a draft in Storno.ro: nothing is issued or sent to ANAF until you issue it there, and you can still change its series. With Auto mode on, the invoice is issued and sent.
 
 ### VAT and customers outside Romania
 
