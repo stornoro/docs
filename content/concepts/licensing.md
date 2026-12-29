@@ -156,7 +156,7 @@ Limits apply equally to web, mobile, and API key authenticated requests.
 | JWT license key | None for validation. The signature is checked locally. |
 | Hex key (from the License keys page) | `POST /api/v1/licensing/validate` on the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month. |
 
-If the SaaS server cannot be reached, an instance with a hex key keeps its last result for 7 days. After that its features are limited until it reconnects.
+If the SaaS server cannot be reached, an instance with a hex key keeps its last answer cached for 7 days. A sync that gets no valid answer leaves the plan as it was, so the plan stays at the last value the server confirmed until a sync succeeds.
 
 Independently of the license, the instance asks the SaaS server for the latest version (`GET /api/v1/version`) and caches the answer for 6 hours.
 

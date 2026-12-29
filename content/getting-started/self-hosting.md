@@ -156,7 +156,7 @@ A license key connects your self-hosted instance to your Storno.ro subscription 
 ### How Validation Works
 
 - The key generated on the **License keys** page is a 64-character hex key. The instance checks it against the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month. The plan comes from the server's answer
-- If the SaaS server cannot be reached, the instance uses the last valid answer for up to 7 days
+- If the SaaS server cannot be reached, the instance keeps the plan from the last valid answer until a sync succeeds
 - A JWT license key is validated offline with an RSA signature check, with no network call to the SaaS server. Plan, features, and expiration are embedded in the JWT. When a JWT key expires or is invalid, the instance falls back to the Starter plan limits
 - The instance also asks the SaaS server for the latest version, cached for 6 hours
 - Invoices, clients and other business data are never transmitted
