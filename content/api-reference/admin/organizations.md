@@ -5,7 +5,7 @@ description: List, inspect and change organizations (SUPER_ADMIN only)
 
 # Admin Organization Management
 
-List and inspect organizations, and change their plan, suspended state and trial end. These endpoints are restricted to SUPER_ADMIN users.
+List and inspect organizations, and change their plan, suspended state, trial end and document email settings. These endpoints are restricted to SUPER_ADMIN users.
 
 ---
 
@@ -179,7 +179,20 @@ The full support file of one organization.
       "city": "Bucuresti",
       "createdAt": "2026-01-15T10:00:00+00:00"
     }
-  ]
+  ],
+  "email": {
+    "dailyLimit": 1000,
+    "dailyLimitOverride": null,
+    "planDailyLimit": 1000,
+    "dailyLimitCeiling": 5000,
+    "sentLast24h": 120,
+    "ownSender": false,
+    "paused": false,
+    "pausedAt": null,
+    "pausedReason": null,
+    "resumedAt": null,
+    "reputation": { "sent": 640, "bounced": 4, "complaints": 0, "windowDays": 7 }
+  }
 }
 ```
 
@@ -193,6 +206,22 @@ The full support file of one organization.
 | licenseKeys | array | Self-host licence keys, without the key itself. A key has no plan of its own, `plan` is the organization's effective plan |
 | members | array | Memberships. `id` is the membership id, not the user id |
 | companies | array | Companies of the organization |
+| email | object | Document email state, see below |
+
+| `email` field | Type | Description |
+|-------|------|-------------|
+| dailyLimit | integer | Cap in force, per rolling 24 hours |
+| dailyLimitOverride | integer\|null | Value set by an administrator, `null` when the plan default applies |
+| planDailyLimit | integer | Default of the plan |
+| dailyLimitCeiling | integer | Highest cap this organization can have |
+| sentLast24h | integer | Document emails in the last 24 hours |
+| ownSender | boolean | The organization sends through its own SMTP server |
+| paused | boolean | Document emails are paused |
+| pausedAt, pausedReason | string\|null | When and why they were paused |
+| resumedAt | string\|null | When they were last resumed |
+| reputation | object | `sent`, `bounced` and `complaints` counted over `windowDays` days |
+
+See [sending limits](/api-reference/invoices/email#sending-limits) for the caps and the automatic pause.
 
 The other fields are those of the list row.
 
@@ -204,7 +233,7 @@ The other fields are those of the list row.
 PATCH /api/v1/admin/organizations/{id}
 ```
 
-Change the stored plan, the suspended state or the trial end. Fields that are left out are not changed.
+Change the stored plan, the suspended state, the trial end or the document email settings. Fields that are left out are not changed.
 
 The change is local to Storno. It does not call Stripe. For an organization that has a subscription, Stripe owns the plan, and the next subscription sync can overwrite what you set. Use it for an organization without a subscription, or to correct a state until Stripe is fixed.
 
@@ -215,6 +244,8 @@ The change is local to Storno. It does not call Stripe. For an organization that
 | plan | string | No | `freemium`, `starter`, `professional` or `business`. `freemium` is the no-paid-plan value |
 | isActive | boolean | No | `false` suspends the organization, `true` reactivates it |
 | trialEndsAt | string\|null | No | `YYYY-MM-DD` (the trial runs to the end of that day) or an ISO 8601 date-time with an offset, at most one year ahead. `null` clears the trial |
+| emailDailyLimit | integer\|null | No | Document emails per rolling 24 hours, at least 1. `null` returns to the plan default. Through the Storno sender the ceiling is 5,000, with the organization's own SMTP server 500,000 |
+| emailSendingPaused | boolean | No | `true` pauses the document emails of the organization. `false` resumes them and restarts the bounce count |
 
 ### Response
 
@@ -230,7 +261,8 @@ The change is local to Storno. It does not call Stripe. For an organization that
   "changes": {
     "plan": { "old": "starter", "new": "business" }
   },
-  "warnings": ["stripe_managed", "plan_not_effective"]
+  "warnings": ["stripe_managed", "plan_not_effective"],
+  "email": { "dailyLimit": 3000, "dailyLimitOverride": null, "paused": false }
 }
 ```
 
@@ -241,6 +273,7 @@ The change is local to Storno. It does not call Stripe. For an organization that
 | maxUsers, maxCompanies | integer | Limits of the effective plan |
 | changes | object | Only the fields that changed, each as `old` and `new`. Empty when nothing changed |
 | warnings | array | What the caller should tell the admin, see below |
+| email | object | The same object as in [organization details](#get-organization-details), abridged in the example |
 
 ### Warnings
 
@@ -250,6 +283,16 @@ The change is local to Storno. It does not call Stripe. For an organization that
 | `plan_not_effective` | The stored plan is a paid plan that the subscription state does not grant, so `effectivePlan` is different and the change has no effect for the customer |
 
 A change is written to the audit log as action `admin.update_organization` with `changes` and the admin. A request that changes nothing writes no audit row. An invalid `plan` or `trialEndsAt` answers `400`.
+
+An `emailDailyLimit` above the ceiling answers `400`:
+
+```json
+{
+  "error": "The platform sender carries at most 5000 emails a day per organization. Above that, the organization sends through its own SMTP server (Business plan, email settings).",
+  "code": "EMAIL_OWN_SENDER_REQUIRED",
+  "ceiling": 5000
+}
+```
 
 ---
 
@@ -276,7 +319,7 @@ Suspend an active organization or reactivate a suspended one. The same change is
 
 | Status | Description |
 |--------|-------------|
-| 400 | Invalid filter, `plan` or `trialEndsAt` |
+| 400 | Invalid filter, `plan`, `trialEndsAt` or `emailDailyLimit` |
 | 401 | Unauthorized, invalid authentication |
 | 403 | Forbidden, requires SUPER_ADMIN role |
 | 404 | Organization not found |

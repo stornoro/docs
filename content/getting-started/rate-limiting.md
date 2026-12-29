@@ -41,7 +41,8 @@ The other authentication endpoints answer `429` with `{"error": "Too many reques
 | Webhook test and delivery retry | 10 requests | 10 minutes | User |
 | Storage connection test | 10 requests | 10 minutes | User |
 | Invitations sent | 10 invitations | 1 hour | Organization |
-| Document emails | 10 emails on free plans, 60 on paid plans | 10 minutes | User |
+| Document emails (queued sends excluded) | 10 emails on free plans, 60 on paid plans | 10 minutes | User |
+| Document emails, [daily cap](/api-reference/invoices/email#sending-limits) | 30 to 3,000 by plan | 24 hours | Organization |
 | Public declaration validation and legal document tools | 60 requests | 1 hour | IP address |
 | Public storno generator | 30 requests | 1 hour | IP address |
 

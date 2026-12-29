@@ -132,6 +132,12 @@ Open `http://localhost:8901` in your browser (or your configured domain) and log
 | `ENCRYPT_SECRETS_ON_START` | `1` | Encrypt ANAF tokens and TOTP secrets left in plain text by an older release when the backend starts. `0` turns it off |
 | `TELEMETRY_ENABLED` | `true` | Daily anonymous report to Storno.ro. `false` turns it off. See [Telemetry](/getting-started/telemetry) |
 
+### Document email queue
+
+Queued document emails use their own queue and worker, so a large send does not hold up other background jobs. The backend image includes the worker (supervisor program `messenger-email`, running `messenger:consume email`), so there is nothing to start.
+
+The queue address is the value of `MESSENGER_TRANSPORT_DSN` followed by `_email`, which with the provided `docker-compose.yml` gives `redis://redis:6379/messages_email`. To use another one, set `MESSENGER_EMAIL_TRANSPORT_DSN` in `.env`.
+
 ---
 
 ## License Key

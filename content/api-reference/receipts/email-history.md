@@ -69,7 +69,8 @@ Returns an array of email log entries, newest first:
     "invoiceId": null,
     "invoiceNumber": null,
     "deliveryNoteId": null,
-    "deliveryNoteNumber": null
+    "deliveryNoteNumber": null,
+    "batchId": null
   },
   {
     "id": "7e8f9a0b-1c2d-3e4f-5a6b-7c8d9e0f1a2b",
@@ -89,7 +90,8 @@ Returns an array of email log entries, newest first:
     "invoiceId": null,
     "invoiceNumber": null,
     "deliveryNoteId": null,
-    "deliveryNoteNumber": null
+    "deliveryNoteNumber": null,
+    "batchId": null
   }
 ]
 ```
@@ -112,6 +114,7 @@ Returns an array of email log entries, newest first:
 | `fromEmail` | string\|null | Sender address |
 | `fromName` | string\|null | Sender display name |
 | `sentByEmail` | string\|null | Email of the user who sent it |
+| `batchId` | string\|null | Batch of a bulk invoice send. Always `null` here |
 | `invoiceId`, `invoiceNumber`, `deliveryNoteId`, `deliveryNoteNumber` | string\|null | Always `null` for a receipt email |
 | `events` | array | Tracking events recorded for the email. Entries carry no fields at the moment |
 
@@ -119,6 +122,7 @@ Returns an array of email log entries, newest first:
 
 | Status | Description |
 |--------|-------------|
+| `queued` | Waiting to be sent. Only invoice emails are queued |
 | `sent` | Sent to the mail provider |
 | `delivered` | Delivered to recipient's inbox |
 | `bounced` | Email bounced (hard or soft) |

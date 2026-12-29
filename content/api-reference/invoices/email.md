@@ -110,7 +110,8 @@ Returns the email log record with status `200`. The email is sent before the res
   "invoiceNumber": "FAC-2024-001",
   "sentByEmail": "john@yourcompany.ro",
   "deliveryNoteId": null,
-  "deliveryNoteNumber": null
+  "deliveryNoteNumber": null,
+  "batchId": null
 }
 ```
 
@@ -125,13 +126,14 @@ Returns the email log record with status `200`. The email is sent before the res
 | `bccEmails` | array \| null | BCC addresses |
 | `subject` | string | Subject after variable replacement |
 | `sentAt` | string | ISO 8601 timestamp |
-| `status` | string | `sent`, `delivered`, `bounced` or `failed` |
+| `status` | string | `queued`, `sent`, `delivered`, `bounced` or `failed`. This endpoint sends at once and answers `sent` |
 | `templateUsed` | string \| null | Name of the template used |
 | `errorMessage` | string \| null | Failure reason |
 | `sesMessageId` | string \| null | Provider message id (shared sender only) |
 | `fromEmail`, `fromName` | string \| null | Sender |
 | `invoiceId`, `invoiceNumber` | string | The invoice |
 | `sentByEmail` | string \| null | Email of the user who sent it |
+| `batchId` | string \| null | Batch of a [bulk send](/api-reference/invoices/bulk-email), `null` otherwise |
 
 ## Template variables
 
@@ -160,17 +162,48 @@ A send that fails returns `500` with `Failed to send email: ...`, and the record
 
 ## Sending limits
 
-Document emails go out from the shared Storno sender, so every message is checked against an abuse guard before it is sent:
+Every document email (invoice, delivery note, receipt, client statement) is checked before it goes out.
 
 | Rule | Limit |
 |------|-------|
 | Recipients | Every address in `to`, `cc` and `bcc` must be the email of one of the company's clients, the company's own email, or the sender's email |
 | Recipients per email (`to` + `cc` + `bcc`) | 5 |
-| Burst per user | 10 emails / 10 minutes on Freemium, 60 / 10 minutes on paid plans |
-| Rolling 24h cap per organization | 30 on Freemium, 300 on Starter, 1,000 on Professional, 3,000 on Business |
-| Content | Subject and body must describe the attached document. Phishing-style wording, raw `<script>`/`<form>`/`<iframe>` tags and HTML in the subject are rejected. |
+| Burst per user | 10 emails / 10 minutes on Freemium, 60 / 10 minutes on paid plans. Queued emails are paced by the queue instead |
+| Content | Subject and body must describe the attached document. Phishing-style wording, raw `<script>`/`<form>`/`<iframe>` tags and HTML in the subject are rejected |
 
-Organizations on the Business plan that relay through their own SMTP server (white-label mailer) are exempt from the burst, daily and wording checks.
+### Daily cap
+
+The cap counts the document emails of one organization over a rolling 24 hours. Queued emails count as soon as they are queued.
+
+| Plan | Emails per 24 hours |
+|------|---------------------|
+| Freemium | 30 |
+| Starter | 300 |
+| Professional | 1,000 |
+| Business | 3,000 |
+
+A platform administrator can set another value for an organization. Through the Storno sender the cap never exceeds 5,000 a day.
+
+To send more, set up your organization's own SMTP server (Business plan, [email sender configuration](/api-reference/mailer-config/update)). The default cap is then 50,000 a day, and an administrator can raise it to at most 500,000. The burst limit, the wording checks and the automatic pause do not apply to email sent this way.
+
+### Bounced addresses and spam reports
+
+When an address bounces for good (the mailbox does not exist), Storno stops sending document emails to it and answers `EMAIL_RECIPIENT_SUPPRESSED`. Correct the address on the client, then send again.
+
+A recipient who reports an email as spam is unsubscribed from that company's emails.
+
+### Automatic pause
+
+Storno looks at the last 7 days of email sent through its sender. Once an organization has at least 50 emails in that window, its document emails are paused when either of these holds:
+
+- 8% or more hit a mailbox that does not exist
+- at least 3 emails, and 0.5% or more, were reported as spam
+
+While paused, sends answer `EMAIL_SENDING_PAUSED`. Contact support to resume.
+
+### Queue and retries
+
+[Bulk email](/api-reference/invoices/bulk-email) and the scheduled emails of recurring invoices go through a queue. The queued emails of one organization leave at about 2 per second. When the mail server refuses a delivery, the email is tried up to 5 times in all, waiting 1 minute, 5 minutes, 15 minutes and 1 hour between attempts.
 
 ## Error codes
 
@@ -181,15 +214,16 @@ Error bodies are `{"error": "message"}`, with a `code` field where noted.
 | `400` | Invalid `to`, `cc` or `bcc` address, the `templateId` is not a template of the company, the invoice is incoming, or the invoice is `draft` or `cancelled`. More than 5 recipients in `to`, `cc` and `bcc` combined returns `EMAIL_TOO_MANY_RECIPIENTS` |
 | `401` | Missing or invalid authentication token |
 | `402` | Email sending not available on the organization's plan (`PLAN_LIMIT`) |
-| `403` | No permission on the invoice, or email sending is disabled for the organization |
+| `403` | No permission on the invoice, email sending is disabled for the organization, or its document emails are paused (`EMAIL_SENDING_PAUSED`) |
 | `404` | Invoice not found |
-| `422` | Recipient is not a client of the company (`EMAIL_RECIPIENT_NOT_CLIENT`), or subject or body rejected by the abuse filter (`EMAIL_CONTENT_BLOCKED`) |
-| `429` | Per-user burst limit or organization daily cap reached (`EMAIL_RATE_LIMIT`, `EMAIL_DAILY_LIMIT`); see `Retry-After` |
+| `422` | Recipient is not a client of the company (`EMAIL_RECIPIENT_NOT_CLIENT`), subject or body rejected by the abuse filter (`EMAIL_CONTENT_BLOCKED`), or an earlier email to the address bounced because the mailbox does not exist (`EMAIL_RECIPIENT_SUPPRESSED`) |
+| `429` | Per-user burst limit or organization daily cap reached (`EMAIL_RATE_LIMIT`, `EMAIL_DAILY_LIMIT`); see `Retry-After`. At the 5,000 a day ceiling of the Storno sender, the message suggests setting up your own SMTP server |
 | `500` | The email could not be sent |
 
 ## Related endpoints
 
 - [Email defaults](/api-reference/invoices/email-defaults) - Get pre-filled email content
+- [Bulk email](/api-reference/invoices/bulk-email) - Email several invoices at once
 - [Email history](/api-reference/invoices/email-history) - View sent emails
 - [Download PDF](/api-reference/invoices/pdf) - Get the PDF file
 - [Download XML](/api-reference/invoices/xml) - Get the XML file

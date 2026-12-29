@@ -91,7 +91,8 @@ Returns the email log entry (`200 OK`):
   "invoiceNumber": null,
   "sentByEmail": "john@yourcompany.ro",
   "deliveryNoteId": "950e8400-e29b-41d4-a716-446655440000",
-  "deliveryNoteNumber": "DN0012"
+  "deliveryNoteNumber": "DN0012",
+  "batchId": null
 }
 ```
 
@@ -106,13 +107,14 @@ Returns the email log entry (`200 OK`):
 | `bccEmails` | string[]\|null | BCC recipients |
 | `subject` | string | Subject line that was sent |
 | `sentAt` | string | ISO 8601 timestamp of when the email was sent |
-| `status` | string | `sent`, `delivered`, `bounced` or `failed` |
+| `status` | string | `sent`, `delivered`, `bounced` or `failed`. The status set also has `queued`, used by invoice emails sent in the background |
 | `templateUsed` | string\|null | Template used, if any |
 | `errorMessage` | string\|null | Error text when `status` is `failed` |
 | `sesMessageId` | string\|null | Id of the message at the mail provider |
 | `fromEmail`, `fromName` | string\|null | Sender address and display name |
 | `events` | array | Delivery events recorded for the message (bounces, opens) |
 | `sentByEmail` | string\|null | Email of the user who sent it |
+| `batchId` | string \| null | Always `null` for this endpoint |
 | `deliveryNoteId`, `deliveryNoteNumber` | string\|null | The delivery note the email belongs to |
 | `invoiceId`, `invoiceNumber` | string\|null | Always null for delivery note emails |
 
@@ -131,17 +133,7 @@ When using the default email template (subject or body omitted), the following v
 
 ## Sending limits
 
-Document emails go out from the shared Storno sender, so every message is checked against an abuse guard before it is queued:
-
-| Rule | Limit |
-|------|-------|
-| Recipients | Every address in `to`, `cc` and `bcc` must be the email of one of the company's clients, the company's own email, or the sender's email |
-| Recipients per email (`to` + `cc` + `bcc`) | 5 |
-| Burst per user | 10 emails / 10 minutes on Freemium, 60 / 10 minutes on paid plans |
-| Rolling 24h cap per organization | 30 on Freemium, 300 on Starter, 1,000 on Professional, 3,000 on Business |
-| Content | Subject and body must describe the attached document. Phishing-style wording, raw `<script>`/`<form>`/`<iframe>` tags and HTML in the subject are rejected. |
-
-Organizations on the Business plan that relay through their own SMTP server (white-label mailer) are exempt from the burst, daily and wording checks.
+The recipient rules, content checks, daily cap, automatic pause and bounced-address block are the same for all document emails. See [Sending limits](/api-reference/invoices/email#sending-limits).
 
 ## Error Codes
 
@@ -158,8 +150,10 @@ Errors have the form `{"error": "message"}`. The email guard adds a `code` field
 | 404 | | Delivery note not found or not in the caller's organization |
 | 422 | `EMAIL_RECIPIENT_NOT_CLIENT` | A recipient is not a client of the company |
 | 422 | `EMAIL_CONTENT_BLOCKED` | Subject or body rejected by the abuse filter |
+| 422 | `EMAIL_RECIPIENT_SUPPRESSED` | An earlier email to this address bounced because the mailbox does not exist. Correct the address on the client |
+| 403 | `EMAIL_SENDING_PAUSED` | The organization's document emails are paused because too many were rejected or reported as spam. Support resumes them |
 | 429 | `EMAIL_RATE_LIMIT` | Per-user burst limit exceeded; retry after the `Retry-After` header |
-| 429 | `EMAIL_DAILY_LIMIT` | Organization's rolling 24h cap reached |
+| 429 | `EMAIL_DAILY_LIMIT` | Organization's rolling 24h cap reached. At the 5,000 a day ceiling of the Storno sender, the message suggests setting up your own SMTP server |
 | 500 | | Email sending failed |
 
 ## Related Endpoints

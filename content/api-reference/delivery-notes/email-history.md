@@ -69,7 +69,8 @@ Returns an array of email log entries (no wrapper key):
     "invoiceNumber": null,
     "sentByEmail": "john@yourcompany.ro",
     "deliveryNoteId": "950e8400-e29b-41d4-a716-446655440000",
-    "deliveryNoteNumber": "DN0012"
+    "deliveryNoteNumber": "DN0012",
+    "batchId": null
   }
 ]
 ```
@@ -92,6 +93,7 @@ Returns an array of email log entries (no wrapper key):
 | `fromEmail`, `fromName` | string\|null | Sender address and display name |
 | `events` | array | Delivery events recorded for the message (bounces, opens) |
 | `sentByEmail` | string\|null | Email of the user who sent it |
+| `batchId` | string\|null | Batch of a bulk invoice send. Always `null` here |
 | `deliveryNoteId`, `deliveryNoteNumber` | string\|null | The delivery note the email belongs to |
 | `invoiceId`, `invoiceNumber` | string\|null | Always null for delivery note emails |
 
@@ -99,6 +101,7 @@ Returns an array of email log entries (no wrapper key):
 
 | Status | Description |
 |--------|-------------|
+| `queued` | Waiting to be sent. Only invoice emails are queued |
 | `sent` | Sent to the mail provider |
 | `delivered` | Delivered to recipient's inbox |
 | `bounced` | Email bounced (hard or soft) |

@@ -130,7 +130,9 @@ The created e-mail log (`id`, `toEmail`, `subject`, `status`, `category: "statem
 | `404` | — | Client not found (or not in your organization) |
 | `422` | `NO_BALANCE` | The client has nothing to pay |
 | `422` | `EMAIL_RECIPIENT_NOT_CLIENT` | `to` is not an address of one of your clients |
-| `429` | `EMAIL_RATE_LIMIT` / `EMAIL_DAILY_LIMIT` | Plan e-mail limits reached (`Retry-After` header) |
+| `422` | `EMAIL_RECIPIENT_SUPPRESSED` | An earlier e-mail to this address bounced because the mailbox does not exist. Correct the address on the client |
+| `403` | `EMAIL_SENDING_PAUSED` | The organization's document e-mails are paused because too many were rejected or reported as spam. Support resumes them |
+| `429` | `EMAIL_RATE_LIMIT` / `EMAIL_DAILY_LIMIT` | Plan e-mail limits reached (`Retry-After` header). See [sending limits](/api-reference/invoices/email#sending-limits) |
 
 ## All clients with a balance
 
@@ -165,7 +167,7 @@ POST /api/v1/clients/statements/email
 | `message` | string | No | Optional message appended to every e-mail |
 | `dryRun` | boolean | No | `true` returns who would receive the statement and who is skipped, without sending |
 
-Requires `INVOICE_SEND` (and, unless `dryRun`, a plan with e-mail sending). Clients are skipped when their balance is below `minBalance` (`below_min_balance`), they have no valid e-mail (`no_email`) or they unsubscribed from the company's e-mails (`unsubscribed`). The run stops at the plan's daily / burst e-mail limit; the remaining clients are reported as skipped with the limit code in `stoppedReason`.
+Requires `INVOICE_SEND` (and, unless `dryRun`, a plan with e-mail sending). Clients are skipped when their balance is below `minBalance` (`below_min_balance`), they have no valid e-mail (`no_email`) or they unsubscribed from the company's e-mails (`unsubscribed`). The run stops at the plan's daily / burst e-mail limit; the remaining clients are reported as skipped with the limit code in `stoppedReason`. A client whose address is blocked after a bounce, or any send while the organization is paused, appears in `results` with status `failed` and the error code in `reason`.
 
 ```json
 {

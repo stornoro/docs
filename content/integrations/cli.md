@@ -217,7 +217,7 @@ The tools are organized into these categories ([TOOLS.md](https://github.com/sto
 | `companies_delete_logo` | Remove company logo |
 | `companies_select` | Set active company context for the session |
 
-### Invoices (21 tools)
+### Invoices (23 tools)
 
 | Tool | Description |
 |------|-------------|
@@ -235,6 +235,8 @@ The tools are organized into these categories ([TOOLS.md](https://github.com/sto
 | `invoices_pdf` | Download PDF (base64) |
 | `invoices_xml` | Download UBL 2.1 XML |
 | `invoices_email` | Send invoice with attachments |
+| `invoices_bulk_email` | Queue the emails of up to 500 invoices |
+| `invoices_bulk_email_status` | Follow a bulk send |
 | `invoices_email_defaults` | Get pre-filled email subject/body |
 | `invoices_email_history` | Track delivery status |
 | `invoices_events` | Timeline of status changes |
@@ -396,6 +398,17 @@ Available when the MCP server runs on the same computer as the [Storno Agent](/a
 | Dashboard | 1 | Revenue and invoice statistics |
 | Admin | 3 | System administration |
 | Licensing | 4 | License key management |
+
+### Admin: document email
+
+These need a super admin account.
+
+| Tool | Description |
+|------|-------------|
+| `admin_email_suppressions` | List the addresses that get no more document emails |
+| `admin_email_suppression_add` | Block an address |
+| `admin_email_suppression_remove` | Unblock an address |
+| `admin_organization_update` | `emailDailyLimit` sets the daily cap (`null` for the plan default), `emailSendingPaused` pauses or resumes document emails |
 
 ## Multi-Company Support
 

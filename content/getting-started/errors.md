@@ -138,6 +138,22 @@ A few endpoints answer 400 with `No company selected.` instead.
 
 Plan limit errors apply equally to web, mobile, and API key authenticated requests. See [Plans & Features](/concepts/licensing#plans--features) for details on what each plan includes.
 
+### Document email errors
+
+The endpoints that email invoices, delivery notes, receipts and client statements answer with a `code` when a message is refused. [Sending limits](/api-reference/invoices/email#sending-limits) explains each rule.
+
+| Code | Status | Meaning |
+|------|--------|---------|
+| `EMAIL_RECIPIENT_NOT_CLIENT` | 422 | A recipient is not a client of the company |
+| `EMAIL_RECIPIENT_SUPPRESSED` | 422 | An earlier email to the address bounced because the mailbox does not exist. Correct the address on the client |
+| `EMAIL_CONTENT_BLOCKED` | 422 | Subject or body rejected by the abuse filter |
+| `EMAIL_TOO_MANY_RECIPIENTS` | 400 | More than 5 recipients |
+| `EMAIL_SENDING_PAUSED` | 403 | The organization's document emails are paused because too many were rejected or reported as spam. Support resumes them |
+| `EMAIL_RATE_LIMIT` | 429 | Per-user burst limit |
+| `EMAIL_DAILY_LIMIT` | 429 | Daily cap of the organization |
+
+[Bulk email](/api-reference/invoices/bulk-email) reports these per invoice, together with `EMAIL_NO_RECIPIENT`, `EMAIL_RECIPIENT_UNSUBSCRIBED` and `PLAN_LIMIT`.
+
 ### Resource state errors
 
 ```json

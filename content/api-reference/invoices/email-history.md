@@ -105,7 +105,8 @@ Returns an array of email records, newest first.
     "invoiceNumber": "FAC-2024-001",
     "sentByEmail": "john@yourcompany.ro",
     "deliveryNoteId": null,
-    "deliveryNoteNumber": null
+    "deliveryNoteNumber": null,
+    "batchId": null
   }
 ]
 ```
@@ -130,6 +131,7 @@ Returns an array of email records, newest first.
 | `invoiceId`, `invoiceNumber` | string | The invoice |
 | `sentByEmail` | string \| null | Email of the user who sent it |
 | `deliveryNoteId`, `deliveryNoteNumber` | string \| null | Always `null` for invoice emails |
+| `batchId` | string \| null | Batch of a [bulk send](/api-reference/invoices/bulk-email), `null` otherwise |
 
 ### Event fields
 
@@ -148,6 +150,7 @@ Returns an array of email records, newest first.
 
 | Status | Description |
 |--------|-------------|
+| `queued` | Waiting in the queue to be sent |
 | `sent` | Handed to the mail server |
 | `delivered` | Delivered to the recipient's mail server |
 | `bounced` | The email bounced |

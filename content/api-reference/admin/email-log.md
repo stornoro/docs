@@ -31,7 +31,7 @@ GET /api/v1/admin/email-log
 | recipientEmail | string | No | Partial match on recipient email |
 | userId | string | No | Filter by associated user UUID |
 | organizationId | string | No | Filter by organization UUID. It matches document emails sent from the organization's companies, and lifecycle emails that have no company when they were sent to a member of the organization. An invalid UUID answers `400` |
-| status | string | No | Filter by status: `sent`, `failed`, `delivered`, `bounced` |
+| status | string | No | Filter by status: `queued`, `sent`, `failed`, `delivered`, `bounced` |
 | dateFrom | string | No | Lower bound on `sentAt`, inclusive (e.g. `2026-05-01`) |
 | dateTo | string | No | Upper bound on `sentAt`, inclusive. A date without a time means midnight, so `2026-05-31` excludes that day. Use `2026-05-31T23:59:59` to include it |
 
@@ -98,7 +98,7 @@ GET /api/v1/admin/email-log
 | category | string | Email category |
 | recipientEmail | string | Recipient email address |
 | subject | string | Email subject line |
-| status | string | Delivery status: `sent`, `failed`, `delivered`, `bounced` |
+| status | string | Delivery status: `queued`, `sent`, `failed`, `delivered`, `bounced` |
 | templateUsed | string\|null | Variant identifier (e.g. `7d`, `efactura`, `skipped_gate`) |
 | errorMessage | string\|null | Error detail when status is `failed` |
 | fromEmail | string\|null | Sender address override if set |
@@ -109,6 +109,7 @@ GET /api/v1/admin/email-log
 
 | Status | Meaning |
 |--------|---------|
+| `queued` | A document email waiting to be sent |
 | `sent` | Email was accepted by the mailer (includes gate-suppressed rows where `templateUsed = skipped_gate`) |
 | `failed` | Mailer rejected the message or an exception occurred |
 | `delivered` | SES/mailer confirmed delivery (requires webhook integration) |

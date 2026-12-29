@@ -166,8 +166,9 @@ Background jobs are processed via Symfony Messenger with Redis as the transport:
 | `ResetCompanyDataMessage` | Company data reset |
 | `SendInvitationEmailMessage` | Organization invitations |
 | `SendEmailConfirmationMessage` | Email verification |
+| `SendDocumentEmailMessage` | Queued invoice emails, on their own queue |
 
-Supervisor runs the Messenger worker process, which continuously polls the Redis queue and processes messages.
+Supervisor runs the Messenger worker processes, which poll the Redis queues and process messages. Queued document emails have their own queue and worker (`messenger-email`, running `messenger:consume email`), so a large send does not delay e-Factura jobs.
 
 ---
 

@@ -67,6 +67,7 @@ Complete reference for configuring a Storno.ro deployment. All variables are set
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `REDIS_URL` | No | `redis://localhost:6379` | Redis connection URL. Used for cache and message queue in production. |
+| `MESSENGER_EMAIL_TRANSPORT_DSN` | No | `MESSENGER_TRANSPORT_DSN` followed by `_email` | Queue of document emails, for example `redis://redis:6379/messages_email`. The image runs a separate worker for it (supervisor program `messenger-email`, `messenger:consume email`) |
 
 {% callout type="note" %}
 In development, the message queue and cache use the filesystem/database automatically. Redis is only required in production.

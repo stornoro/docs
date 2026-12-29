@@ -116,6 +116,7 @@ Status of sent emails:
 
 | Value | Description |
 |-------|-------------|
+| queued | Waiting to be sent (Romanian label `În așteptare`) |
 | sent | Email successfully sent |
 | delivered | Email delivered to recipient |
 | bounced | Email bounced (invalid address) |
