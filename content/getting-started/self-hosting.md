@@ -10,7 +10,7 @@ Storno.ro can be deployed on your own servers using Docker. Self-hosted instance
 ## Prerequisites
 
 - Docker and Docker Compose installed
-- Optional: a license key from [app.storno.ro/settings/billing](https://app.storno.ro/settings/billing). Without one the instance runs as the Community edition with the Starter plan limits
+- Optional: a license key from [app.storno.ro/settings/license-keys](https://app.storno.ro/settings/license-keys), available on the Business plan. Without one the instance runs as the Community edition with the Starter plan limits
 - A domain name with SSL (recommended for production)
 
 ## Quick Start
@@ -88,7 +88,9 @@ JWT keys are generated automatically on first startup — no manual step needed.
 
 ### 6. Access the application
 
-Open `http://localhost:8901` in your browser (or your configured domain) and log in.
+Open `http://localhost:8901` in your browser (or your configured domain) and log in with the user from step 5.
+
+The sign-up page does not work on a fresh install. It needs `TURNSTILE_SECRET_KEY` (without it the captcha check fails) and a working `MAILER_DSN` (new accounts confirm their email before they can log in). A self-hosted instance holds one organization: once it exists, sign-up refuses new organizations, so add people with an invitation from the app.
 
 ---
 
@@ -142,21 +144,20 @@ The queue address is the value of `MESSENGER_TRANSPORT_DSN` followed by `_email`
 
 ## License Key
 
-A license key connects your self-hosted instance to your Storno.ro subscription and unlocks the plan it was issued for. Without a key the instance runs as the Community edition with the Starter plan limits.
+A license key connects your self-hosted instance to your Storno.ro subscription and unlocks the plan it was issued for. Only an organization on the Business plan can generate one. Without a key the instance runs as the Community edition with the Starter plan limits.
 
 ### Obtaining a License Key
 
 1. Log in to [app.storno.ro](https://app.storno.ro)
-2. Go to **Settings → Organization → Subscription** and pick a plan
+2. Go to **Settings → Organization → Subscription** and pick the Business plan
 3. Go to **Settings → Organization → License keys** and generate a new key
-5. Copy the key and paste it in your `.env` file as `LICENSE_KEY`
+4. Copy the key and paste it in your `.env` file as `LICENSE_KEY`
 
 ### How Validation Works
 
-- A JWT license key is validated offline with an RSA signature check, with no network call to the SaaS server
-- Plan, features, and expiration are embedded in the JWT
-- A legacy non-JWT key is checked against the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month
-- When the key expires or is invalid, the instance falls back to the Starter plan limits
+- The key generated on the **License keys** page is a 64-character hex key. The instance checks it against the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month. The plan comes from the server's answer
+- If the SaaS server cannot be reached, the instance uses the last valid answer for up to 7 days
+- A JWT license key is validated offline with an RSA signature check, with no network call to the SaaS server. Plan, features, and expiration are embedded in the JWT. When a JWT key expires or is invalid, the instance falls back to the Starter plan limits
 - The instance also asks the SaaS server for the latest version, cached for 6 hours
 - Invoices, clients and other business data are never transmitted
 

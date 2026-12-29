@@ -18,7 +18,7 @@ https://api.storno.ro
 - **Multi-Country E-Invoicing** — Integration with e-invoice provider systems (ANAF, XRechnung, SDI, KSeF, Factur-X)
 - **Multi-Company Support** — Manage multiple companies under one organization
 - **Full Invoice Lifecycle** — Create, issue, submit to provider, track payments
-- **Document Types** — Invoices, proforma invoices, credit notes, delivery notes, receipts (bonuri fiscale)
+- **Document Types** — Invoices, proforma invoices, credit notes, delivery notes, receipts (bonuri)
 - **Recurring Invoices** — Schedule automatic invoice generation
 - **PDF & XML Generation** — Generate UBL-compliant XML and professional PDFs with customizable templates
 - **Multi-Language PDFs** — Generate documents in Romanian, English, German, or French

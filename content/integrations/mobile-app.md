@@ -12,7 +12,7 @@ The Storno.ro mobile app gives you full access to your invoicing workflow from y
 - **Invoice management** — create, view, edit, issue, and email invoices
 - **Proforma invoices** — create quotes and convert to invoices
 - **Delivery notes** — manage shipping documents
-- **Receipts** — track bonuri fiscale (Romanian fiscal receipts)
+- **Receipts** — track bonuri (POS receipts)
 - **Recurring invoices** — set up automated invoice schedules
 - **Client and supplier management** — full CRUD with search
 - **Product catalog** — manage your products and services

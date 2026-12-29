@@ -7,7 +7,7 @@ endpoint: /api/v1/receipts/{uuid}/pdf
 
 # Download Receipt PDF
 
-Downloads the PDF for a fiscal receipt. The PDF is generated using the company's configured PDF template and includes all line items, payment breakdown, customer details, and cash register information.
+Downloads the PDF for a receipt. The PDF is generated using the company's configured PDF template and includes all line items, payment breakdown, customer details, and cash register information.
 
 ```
 GET /api/v1/receipts/{uuid}/pdf

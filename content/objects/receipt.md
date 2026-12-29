@@ -1,11 +1,11 @@
 ---
 title: Receipt
-description: Receipt (Bon Fiscal) object for cash register fiscal documentation
+description: Receipt (Bon) object for point-of-sale sales
 ---
 
 # Receipt
 
-The Receipt object represents a fiscal receipt (bon fiscal) issued from a cash register. Receipts document point-of-sale transactions and can optionally be converted into invoices when the customer requires a formal tax document.
+The Receipt object represents a receipt (bon) issued from the POS module. Receipts document point-of-sale transactions and can optionally be converted into invoices when the customer requires a formal tax document.
 
 ## Attributes
 

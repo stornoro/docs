@@ -7,7 +7,7 @@ endpoint: /api/v1/receipts/{uuid}
 
 # Get Receipt
 
-Retrieves complete details for a specific fiscal receipt, including all line items, payment breakdown, customer information, and calculated totals.
+Retrieves complete details for a specific receipt, including all line items, payment breakdown, customer information, and calculated totals.
 
 ## Headers
 

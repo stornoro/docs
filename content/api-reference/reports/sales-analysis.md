@@ -57,7 +57,8 @@ Returns a full sales analysis covering the requested period, including year-over
       "subtotal": 168067.23,
       "vatTotal": 31932.77,
       "total": 200000.00,
-      "count": 35
+      "count": 35,
+      "paymentCount": 41
     },
     "periodOutstanding": {
       "subtotal": 42016.81,
@@ -150,7 +151,7 @@ The company's default currency. Every amount in the report is converted to it.
 |-------|------|-------------|
 | annualTotal | object | Invoiced total of the year of `dateTo` up to `dateTo`, and of the whole previous year |
 | periodInvoiced | object | Invoiced amounts within the requested date range |
-| periodCollected | object | Collected (paid) amounts within the requested date range |
+| periodCollected | object | Money received in the requested date range: every payment dated in the range on an issued invoice, partial payments included, whatever the invoice's issue date. Drafts and cancelled invoices are left out. Amounts are converted at the invoice's exchange rate and the VAT part is the invoice's VAT share of each payment |
 | periodOutstanding | object | Unpaid amounts within the requested date range |
 
 ##### `annualTotal`
@@ -169,7 +170,8 @@ The company's default currency. Every amount in the report is converted to it.
 | subtotal | number | Amount excluding VAT |
 | vatTotal | number | VAT amount |
 | total | number | Total amount including VAT |
-| count | integer | Number of invoices in this bucket |
+| count | integer | Number of invoices in this bucket. For `periodCollected`, the invoices with at least one payment in the range |
+| paymentCount | integer | `periodCollected` only: the number of payments received in the range. One invoice paid in three installments counts 1 in `count` and 3 here |
 
 #### `monthlyRevenue`
 
@@ -179,7 +181,7 @@ Array of monthly revenue breakdown objects.
 |-------|------|-------------|
 | month | string | Month in YYYY-MM format |
 | invoiced | number | Total invoiced amount (including VAT) for the month |
-| collected | number | Total collected amount (including VAT) for the month |
+| collected | number | Payments received in the month (including VAT), by payment date |
 
 #### `recentInvoices`
 

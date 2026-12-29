@@ -7,7 +7,7 @@ endpoint: /api/v1/receipts/{uuid}
 
 # Update Receipt
 
-Updates an existing fiscal receipt. Receipts in `draft` and `issued` status can be updated. Once a receipt is invoiced or cancelled, it can no longer be updated.
+Updates an existing receipt. Receipts in `draft` and `issued` status can be updated. Once a receipt is invoiced or cancelled, it can no longer be updated.
 
 Only the fields present in the body are changed. When `lines` is present, it replaces all existing lines.
 

@@ -7,7 +7,7 @@ endpoint: /api/v1/receipts
 
 # List Receipts
 
-Retrieves a paginated list of fiscal receipts (bonuri fiscale) for the authenticated company. Receipts document point-of-sale transactions and can optionally be converted into invoices when customers request a formal tax document.
+Retrieves a paginated list of receipts (bonuri) for the authenticated company. Receipts document point-of-sale transactions and can optionally be converted into invoices when customers request a formal tax document.
 
 ## Headers
 

@@ -1,13 +1,13 @@
 ---
 title: Create Receipt
-description: Create a new fiscal receipt (bon fiscal)
+description: Create a new receipt (bon)
 method: POST
 endpoint: /api/v1/receipts
 ---
 
 # Create Receipt
 
-Creates a new fiscal receipt (bon fiscal) in draft status. Receipts document point-of-sale transactions and can later be converted into formal invoices when customers request a tax document.
+Creates a new receipt (bon) in draft status. Receipts document point-of-sale transactions and can later be converted into formal invoices when customers request a tax document.
 
 ## Headers
 

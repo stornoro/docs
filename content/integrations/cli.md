@@ -381,7 +381,7 @@ Available when the MCP server runs on the same computer as the [Storno Agent](/a
 | Clients | 2 | List and get client details |
 | Products | 2 | Product catalog management |
 | Payments | 3 | Record and manage payments |
-| Receipts | — | Receipt (bon fiscal) management |
+| Receipts | — | Receipt (bon) management |
 | Credit Notes | — | Credit note operations |
 | Suppliers | 4 | Supplier catalog |
 | Bank Accounts | 4 | Bank account configuration |

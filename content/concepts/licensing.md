@@ -21,11 +21,11 @@ When you use Storno.ro at `app.storno.ro`, billing and plan management happen di
 
 When you deploy Storno.ro on your own infrastructure via Docker, the instance runs without a license key as the **Community edition**. Community has the Starter plan limits (3 companies, 3 users, 500 invoices per month) and no time limit. It supports a single organization.
 
-A **license key** connects your instance to your SaaS subscription and unlocks the plan it was issued for. A key issued from the SaaS dashboard is a signed JWT that the instance validates offline.
+A **license key** connects your instance to your SaaS subscription and unlocks the plan it was issued for. The instance accepts two kinds of key:
 
-- Set the key in the `LICENSE_KEY` environment variable
-- A JWT key is validated with an RSA signature check and needs no network call
-- Plan, features, and expiration are embedded in the JWT
+- A key generated on the **License keys** page or with `POST /api/v1/licensing/keys` is a 64-character hex string. The instance checks it against the SaaS server every 6 hours and takes the plan from the answer
+- A JWT key is validated with an RSA signature check and needs no network call. Plan, features, and expiration are embedded in the JWT
+- Set either key in the `LICENSE_KEY` environment variable
 - Billing (subscription changes, upgrades) redirects to the SaaS
 - Creating license keys requires a plan with the self-hosting license (Business)
 
@@ -34,7 +34,7 @@ A **license key** connects your instance to your SaaS subscription and unlocks t
 ```
 ┌─────────────────┐     Generate Key      ┌──────────────────┐
 │   SaaS Account   │ ─────────────────────▶ │   License Key     │
-│   (Owner)        │                        │   (Signed JWT)    │
+│   (Owner)        │                        │   (hex or JWT)    │
 └─────────────────┘                        └──────────────────┘
                                                     │
                                              Configure in
@@ -44,34 +44,34 @@ A **license key** connects your instance to your SaaS subscription and unlocks t
                                            ┌──────────────────┐
                                            │  Self-Hosted      │
                                            │  Instance         │
-                                           │  (offline         │
-                                           │   validation)     │
+                                           │  (online or       │
+                                           │   offline check)  │
                                            └──────────────────┘
 ```
 
 ### 1. Generate
 
-The organization owner generates license keys from the SaaS dashboard (**Settings → Organization → License keys**) or via the API (`POST /api/v1/licensing/keys`). Each key is a signed JWT containing the plan, features, and expiration.
+The organization owner generates license keys from the SaaS dashboard (**Settings → Organization → License keys**) or via the API (`POST /api/v1/licensing/keys`). Both return a 64-character hex key, shown in full only once.
 
 ### 2. Configure
 
 The key is placed in the self-hosted instance's `.env` file:
 
 ```bash
-LICENSE_KEY=eyJhbGciOiJSUzI1NiI...your-jwt-key
+LICENSE_KEY=your-license-key
 ```
 
 ### 3. Validate
 
-The instance validates the JWT signature locally using the embedded public key. No network request is made for a JWT key. The `app:license:sync` command applies the result to the local organization and runs every 6 hours.
+A hex key is sent to `POST /api/v1/licensing/validate` on the SaaS server, which answers with the plan of the organization that owns the key. A JWT key is checked locally against the embedded public key, with no network request. The `app:license:sync` command runs the check, applies the result to the local organization and runs every 6 hours.
 
 ### 4. Sync
 
-On successful validation, the local organization's plan is updated to match the claims in the JWT. Features and limits are enforced locally.
+On successful validation, the local organization's plan is updated to match the server's answer (hex key) or the claims in the JWT. Features and limits are enforced locally.
 
 ### 5. Expire
 
-License keys have an expiration date embedded in the JWT. When a key expires or is invalid, the instance falls back to the Starter plan limits, the same as Community. The owner can generate a new key from the SaaS dashboard.
+A JWT key has an expiration date embedded in it. When a JWT key expires or is invalid, the instance falls back to the Starter plan limits, the same as Community. A hex key follows the owner's subscription through the 6-hour check, and the owner can revoke it from the SaaS dashboard.
 
 ## Plans & Features
 
@@ -89,6 +89,7 @@ Available to all users with no time limit.
 | Email templates | Yes |
 | Reports | Yes |
 | Exchange rates | Yes |
+| POS (receipts) | Yes, on every plan |
 | Companies | 1 |
 | Users per organization | 3 |
 | Invoices per month | 100 |
@@ -153,9 +154,9 @@ Limits apply equally to web, mobile, and API key authenticated requests.
 | Key type | Network use |
 |----------|-------------|
 | JWT license key | None for validation. The signature is checked locally. |
-| Legacy non-JWT key | `POST /api/v1/licensing/validate` on the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month. |
+| Hex key (from the License keys page) | `POST /api/v1/licensing/validate` on the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month. |
 
-If the SaaS server cannot be reached, an instance with a legacy key keeps its last result for 7 days. After that its features are limited until it reconnects.
+If the SaaS server cannot be reached, an instance with a hex key keeps its last result for 7 days. After that its features are limited until it reconnects.
 
 Independently of the license, the instance asks the SaaS server for the latest version (`GET /api/v1/version`) and caches the answer for 6 hours.
 

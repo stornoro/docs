@@ -7,7 +7,7 @@ endpoint: /api/v1/receipts/{uuid}/issue
 
 # Issue Receipt
 
-Marks a receipt as issued, recording the moment the fiscal receipt is printed and handed to the customer. This action transitions the receipt from `draft` status to `issued` status and records the timestamp.
+Marks a receipt as issued, recording the moment the receipt is printed and handed to the customer. This action transitions the receipt from `draft` status to `issued` status and records the timestamp.
 
 When the receipt is issued, the next sequential number from its assigned `receipt` series is permanently assigned. If no series was explicitly set on the receipt, the company's default `receipt` series is auto-found and used at this point. When the company has no `receipt` series, the receipt is issued and keeps its temporary number.
 

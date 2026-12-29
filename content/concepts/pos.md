@@ -1,11 +1,13 @@
 ---
 title: Point of Sale (POS)
-description: How the Storno.ro POS module works — fiscal receipts, idempotency, refunds, SGR deposits, and offline sync.
+description: How the Storno.ro POS module works — receipts, idempotency, refunds, SGR deposits, and offline sync.
 ---
 
 # Point of Sale (POS)
 
-The Storno.ro POS module turns the mobile app into a tablet- or phone-friendly cash register. It produces fiscal [Receipts](/objects/receipt), supports cash / card / meal-ticket / mixed payments, refunds, the Romanian SGR deposit scheme, and continues to operate while offline.
+The Storno.ro POS module turns the mobile app into a tablet- or phone-friendly point of sale. It produces [Receipts](/objects/receipt) (bonuri), supports cash / card / meal-ticket / mixed payments, refunds, the Romanian SGR deposit scheme, and continues to operate while offline.
+
+The POS module is available on every plan, Freemium included. Storno does not connect to fiscal cash registers or fiscal printers.
 
 The POS is built entirely on top of the public API — every action a cashier takes maps to one or more documented endpoints. This page summarises the moving parts and links to the reference docs for each.
 
@@ -15,7 +17,7 @@ The POS is built entirely on top of the public API — every action a cashier ta
 |-----------|---------|
 | [Product](/objects/product) | Sellable item shown on the grid. `color`, `category`, and `sgrAmount` are the POS-specific fields. |
 | [ProductCategory](/objects/product-category) | Optional grouping shown as a chip strip above the grid. Tap a chip to filter the grid. |
-| [Receipt](/objects/receipt) | The fiscal document produced by every sale or refund. |
+| [Receipt](/objects/receipt) | The document produced by every sale or refund. |
 | [Cash Register Movements](/api-reference/cash-register/movements-list) | Deposits, withdrawals, and adjustments to the till. Required for the daily Z-report. |
 
 ## Sale flow

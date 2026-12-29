@@ -17,7 +17,7 @@ Both need the `REPORT_VIEW` permission and a plan that includes reports.
 GET /api/v1/reports/vat
 ```
 
-Issued (collected) and received (deductible) invoices of a period, totalled and broken down by VAT rate from the invoice lines. Amounts are summed in the currency of each invoice (`currencies` lists the ones present; filter by `currency` for a homogeneous total). Cancelled invoices are always left out; drafts, rejected and converted documents only with `finalOnly`.
+Issued (collected) and received (deductible) invoices of a period, totalled and broken down by VAT rate from the invoice lines. Amounts are summed in the currency of each invoice (`currencies` lists the ones present; filter by `currency` for a homogeneous total). Cancelled invoices are always left out. Drafts, rejected and converted documents are left out too unless the request sends `finalOnly=0`.
 
 ### Headers
 
@@ -47,7 +47,7 @@ One of, in this order of precedence:
 | currency | string | Only invoices in this currency (ISO code) |
 | vatRate | number | Only the lines at this VAT rate; the totals are then summed from those lines instead of the invoice totals |
 | documentType | string | `invoice` or `credit_note` only |
-| finalOnly | boolean | Leave drafts, rejected and converted documents out |
+| finalOnly | boolean | Default `true`: drafts, rejected and converted documents stay out. Send `finalOnly=0` to include them |
 
 ### Response
 
@@ -58,25 +58,23 @@ One of, in this order of precedence:
   "to": "2026-09-30",
   "filters": { "direction": "outgoing", "clientId": null, "supplierId": null, "currency": "RON", "vatRate": null, "documentType": null, "finalOnly": true },
   "currencies": ["RON"],
+  "availableVatRates": ["21.00", "11.00", "0.00"],
   "outgoing": {
     "21.00": { "taxableBase": "1250.00", "vatAmount": "262.50" },
-    "9.00":  { "taxableBase": "0.00", "vatAmount": "0.00" },
-    "5.00":  { "taxableBase": "0.00", "vatAmount": "0.00" },
-    "0.00":  { "taxableBase": "3400.00", "vatAmount": "0.00" },
-    "19.00": { "taxableBase": "151.28", "vatAmount": "28.72" }
+    "11.00": { "taxableBase": "400.00", "vatAmount": "44.00" },
+    "0.00":  { "taxableBase": "3400.00", "vatAmount": "0.00" }
   },
   "incoming": {
     "21.00": { "taxableBase": "0.00", "vatAmount": "0.00" },
-    "9.00":  { "taxableBase": "0.00", "vatAmount": "0.00" },
-    "5.00":  { "taxableBase": "0.00", "vatAmount": "0.00" },
+    "11.00": { "taxableBase": "0.00", "vatAmount": "0.00" },
     "0.00":  { "taxableBase": "0.00", "vatAmount": "0.00" }
   },
   "totals": {
-    "outgoing": { "taxableBase": "4801.28", "vatAmount": "291.22", "total": "5092.50" },
+    "outgoing": { "taxableBase": "5050.00", "vatAmount": "306.50", "total": "5356.50" },
     "incoming": { "taxableBase": "0.00", "vatAmount": "0.00", "total": "0.00" }
   },
-  "netVat": "291.22",
-  "invoiceCount": { "outgoing": 61, "incoming": 0 }
+  "netVat": "306.50",
+  "invoiceCount": { "outgoing": 58, "incoming": 0 }
 }
 ```
 
@@ -86,7 +84,8 @@ One of, in this order of precedence:
 | from / to | string | The period's bounds |
 | filters | object | The filters applied (null when not set) |
 | currencies | string[] | Currencies of the invoices counted |
-| outgoing / incoming | object | One bucket per VAT rate (`"21.00"`, `"9.00"`, `"5.00"`, `"0.00"` always present, other rates added when used) with the taxable base and VAT of the lines at that rate |
+| availableVatRates | string[] | The rates of the period, highest first: the company's active configured rates that were legal in the period (all the legal rates when the company has none configured), plus every rate the period's documents use. Not narrowed by `vatRate`, so a client can fill a rate picker from it |
+| outgoing / incoming | object | One bucket per rate in `availableVatRates` (only the `vatRate` one when that filter is set) with the taxable base and VAT of the lines at that rate. A rate without documents shows zeros; an older rate appears only when a document of the period uses it |
 | totals.outgoing / totals.incoming | object | Sum of the invoice subtotals, VAT and totals (of the matching lines when `vatRate` is set) |
 | netVat | string | Collected VAT minus deductible VAT |
 | invoiceCount | object | Number of issued and received invoices counted |

@@ -1,13 +1,13 @@
 ---
 title: Convert Receipt to Invoice
-description: Convert a fiscal receipt into a formal invoice
+description: Convert a receipt into a formal invoice
 method: POST
 endpoint: /api/v1/receipts/{uuid}/convert
 ---
 
 # Convert Receipt to Invoice
 
-Converts a fiscal receipt into a formal, legally-binding invoice. This action creates a new invoice with all the receipt's data, marks the receipt as `invoiced`, and establishes a link between the two documents.
+Converts a receipt into a formal, legally-binding invoice. This action creates a new invoice with all the receipt's data, marks the receipt as `invoiced`, and establishes a link between the two documents.
 
 This is used when a business customer (B2B) requests a formal tax invoice for a purchase they made at the point of sale.
 
