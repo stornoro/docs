@@ -11,7 +11,7 @@ The ANAF SPV web service (`webserviced.anaf.ro/SPVWS2`) accepts only the qualifi
 
 1. `POST /api/v1/spv/sync-prepare` → the `listaMesaje` URL to fetch
 2. agent `GET` that URL with the certificate
-3. `POST /api/v1/spv/sync-agent-result` with the raw ANAF answer → archives and classifies every message, notifies users, returns the PDFs still to fetch
+3. `POST /api/v1/spv/sync-agent-result` with the raw ANAF answer → archives and classifies every message, marks the declaration of each recipisa as filed, notifies users, returns the PDFs still to fetch
 4. agent `GET` each `descarcare` URL
 5. `POST /api/v1/spv/documents/{uuid}/agent-document` with each file
 
@@ -59,14 +59,14 @@ POST /api/v1/spv/sync-agent-result
 
 ```json
 {
-  "stats": { "created": 4, "skipped": 1, "received": 37 },
+  "stats": { "created": 4, "skipped": 1, "received": 37, "declarationsCreated": 2, "declarationsUpdated": 0 },
   "documents": [
     { "documentId": "01a06e2f-...", "anafUrl": "https://webserviced.anaf.ro/SPVWS2/rest/descarcare?id=100000123", "messageType": "SOMATII" }
   ]
 }
 ```
 
-`skipped` counts messages for other CIFs covered by the same certificate. Re-sending the same listing is idempotent (messages are unique per company and ANAF id).
+`skipped` counts messages for other CIFs covered by the same certificate. `declarationsCreated` counts the declarations added as `accepted` because a recipisa names a type and period with no filed declaration in Storno (one filed in another program, for example), and `declarationsUpdated` the submitted ones the recipisa moved to `accepted`. The fiscal calendar and the deadline reminders read these, so a company the agent monitors is not reminded of a declaration ANAF already holds. Re-sending the same listing is idempotent (messages are unique per company and ANAF id).
 
 Errors: `502` with `code` `SPV_UNPARSEABLE` when ANAF returned HTML (the F5 login/logout page: expired session or the certificate has no rights on this CIF), `SPV_ERROR` when ANAF returned an `eroare` field.
 
