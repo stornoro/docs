@@ -43,6 +43,7 @@ Returns the members under `data`, and counters under `meta`.
       "isActive": true,
       "joinedAt": "2026-01-15T10:00:00+00:00",
       "allowedCompanies": [],
+      "companyAccessRestricted": false,
       "isCurrentUser": false,
       "isSuperAdmin": false,
       "permissions": [],
@@ -67,6 +68,7 @@ Returns the members under `data`, and counters under `meta`.
           "cif": "12345678"
         }
       ],
+      "companyAccessRestricted": true,
       "isCurrentUser": false,
       "isSuperAdmin": false,
       "permissions": [],
@@ -91,6 +93,7 @@ Returns the members under `data`, and counters under `meta`.
 | isActive | boolean | Whether member is active |
 | joinedAt | string | ISO 8601 timestamp when member joined |
 | allowedCompanies | array | Companies the member can access, each with `id`, `name` and `cif` |
+| companyAccessRestricted | boolean | `true` when the member is limited to chosen companies. With an empty `allowedCompanies` it means the member has no company left, because the chosen ones were deleted |
 | isCurrentUser | boolean | Whether the member is the authenticated user |
 | isSuperAdmin | boolean | Whether the user is a platform super administrator |
 | permissions | string[] | Custom permissions of the member. Empty when the role defaults apply |
@@ -118,5 +121,5 @@ Returns the members under `data`, and counters under `meta`.
 ### Notes
 
 - Any member of the organization can list members. `meta.canManage` tells whether the caller can change them
-- The `allowedCompanies` array controls which companies an accountant or employee can access
+- The `allowedCompanies` array controls which companies an accountant or employee can access. An empty array gives access to every company only while `companyAccessRestricted` is `false`
 - Owners and admins have access to all companies automatically

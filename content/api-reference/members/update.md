@@ -46,7 +46,7 @@ Update member information including role, active status, allowed companies and c
 |-------|------|----------|-------------|
 | role | string | No | Member role: `owner`, `admin`, `accountant` or `employee`. Only an owner can set `owner` |
 | isActive | boolean | No | Whether member is active |
-| allowedCompanies | array | No | Array of company UUIDs. Applied to accountants and employees only; companies of other organizations are ignored |
+| allowedCompanies | array | No | Array of company UUIDs. Applied to accountants and employees only; companies of other organizations are ignored. A non-empty array limits the member even when none of its ids match a company. An empty array gives access to every company |
 | permissions | string[] \| null | No | Custom permissions replacing the role defaults. An empty array or `null` restores the defaults. You can only grant permissions you hold |
 
 ### Response
