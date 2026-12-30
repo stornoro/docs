@@ -48,6 +48,7 @@ The response does not contain a filename. When the file is ready, the user who m
 | Status | Description |
 |--------|-------------|
 | 400 | No invoice IDs provided, or more than 100 |
+| 402 | Export is not available on the plan (`PLAN_LIMIT`, Starter or higher) |
 | 403 | Permission denied |
 | 404 | Company not found |
 

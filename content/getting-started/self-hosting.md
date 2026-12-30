@@ -157,7 +157,8 @@ A license key connects your self-hosted instance to your Storno.ro subscription 
 
 - The key generated on the **License keys** page is a 64-character hex key. The instance checks it against the SaaS server every 6 hours. The request carries the key, the instance URL and four counters: organizations, active users, companies and invoices created this month. The plan comes from the server's answer
 - If the SaaS server cannot be reached, the instance keeps the plan from the last valid answer until a sync succeeds
-- A JWT license key is validated offline with an RSA signature check, with no network call to the SaaS server. Plan, features, and expiration are embedded in the JWT. When a JWT key expires or is invalid, the instance falls back to the Starter plan limits
+- A JWT license key is validated offline with an RSA signature check. Plan, features, and expiration are embedded in the JWT. When a JWT key expires or is invalid, the instance falls back to the Starter plan limits
+- Every 6 hours the license sync sends the JWT to the SaaS server (`POST /api/v1/licensing/jwt-status`), which answers only whether the license key behind it is still active. A revoked key moves the instance to the Starter plan limits. If the server cannot be reached, the JWT keeps its plan
 - The instance also asks the SaaS server for the latest version, cached for 6 hours
 - Invoices, clients and other business data are never transmitted
 
@@ -365,19 +366,35 @@ docker run --rm -v storno_backend_var:/data -v $(pwd):/backup alpine tar czf /ba
 
 ### Company-Level Backup
 
-Storno.ro also supports per-company backup/restore through the API:
+Storno.ro also supports per-company backup/restore through the API. Both run in the `async` queue worker, so the worker has to be running (the Docker image starts it under supervisord). Each call answers `202 Accepted` with a job whose status is `pending`; poll the status endpoint until it reads `completed` or `failed`. A job that shows no change for 3 hours is reported as `failed`.
 
 ```bash
-# Export company data
-curl -X POST https://your-instance/api/v1/backup/export \
+# Start a backup: answers 202 with {"job": {"id": "...", "status": "pending", ...}}
+curl -X POST https://your-instance/api/v1/backup \
+  -H "Authorization: Bearer {token}" \
+  -H "X-Company: {company_uuid}" \
+  -H "Content-Type: application/json" \
+  -d '{"includeFiles": true}'
+
+# Poll until status is "completed", then download the archive
+curl https://your-instance/api/v1/backup/{job_id}/status \
+  -H "Authorization: Bearer {token}" \
+  -H "X-Company: {company_uuid}"
+curl -o backup.zip https://your-instance/api/v1/backup/{job_id}/download \
   -H "Authorization: Bearer {token}" \
   -H "X-Company: {company_uuid}"
 
-# Import company data
-curl -X POST https://your-instance/api/v1/backup/import \
+# Restore: answers 202 with the restore job once the upload is stored
+curl -X POST https://your-instance/api/v1/backup/restore \
   -H "Authorization: Bearer {token}" \
   -H "X-Company: {company_uuid}" \
-  -F "file=@backup.zip"
+  -F "file=@backup.zip" \
+  -F "purgeExisting=false"
+
+# Poll the restore; it runs in one transaction, so progress shows only at the end
+curl https://your-instance/api/v1/backup/restore/{job_id}/status \
+  -H "Authorization: Bearer {token}" \
+  -H "X-Company: {company_uuid}"
 ```
 
 ---

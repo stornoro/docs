@@ -21,6 +21,8 @@ GET /api/v1/invoices/export/payments-saga-xml
 | `/invoices/export/receipts-saga-xml` | Receipts (incasari) on **outgoing** invoices, by payment date. | `<Incasari>` |
 | `/invoices/export/payments-saga-xml` | Payments (plati) on **incoming** invoices, by payment date. | `<Plati>` |
 
+Export needs the Starter plan or higher. On a plan without it the request is refused with `402` and `{"error": "Export is not available on your plan.", "code": "PLAN_LIMIT"}`.
+
 ## Headers
 
 | Name | Type | Required | Description |

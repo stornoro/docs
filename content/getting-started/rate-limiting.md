@@ -36,6 +36,7 @@ The other authentication endpoints answer `429` with `{"error": "Too many reques
 |----------|-------|--------|-------------|
 | `POST /api/v1/contact` | 3 submissions | 1 hour | IP address |
 | `POST /api/v1/licensing/validate` | 10 attempts | 1 hour | IP address |
+| `POST /api/v1/licensing/jwt-status` | 10 requests | 1 hour | IP address |
 | OAuth2 token endpoint | 20 requests | 1 minute | IP address |
 | Client and supplier lookups (ANAF, VIES, partner verification) | 30 requests | 1 minute | User |
 | Webhook test and delivery retry | 10 requests | 10 minutes | User |

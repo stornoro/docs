@@ -11,6 +11,8 @@ Builds a SAGA-compatible XML bundle (clients, suppliers, products, invoices, rec
 POST /api/v1/accounting-export/zip
 ```
 
+Export needs the Starter plan or higher. On a plan without it the request is refused with `402` and `{"error": "Export is not available on your plan.", "code": "PLAN_LIMIT"}`.
+
 ## Headers
 
 | Name | Type | Required | Description |
@@ -122,6 +124,7 @@ The archive contains the files below. `<date>` is the day of the export as `dd_m
 | Status | Description |
 |--------|-------------|
 | 400 | `target` is not `saga`, `winmentor` or `ciel`, or is `winmentor` or `ciel` (not available yet) |
+| 402 | Export is not available on the plan (`PLAN_LIMIT`, Starter or higher) |
 | 403 | The caller lacks the `export.data` permission |
 | 404 | Company not found |
 

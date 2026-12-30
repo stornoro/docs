@@ -7,7 +7,7 @@ endpoint: /api/v1/licensing/keys/{id}
 
 # Revoke License Key
 
-Deactivate a license key, revoking access for the associated self-hosted instance. The instance will fall back to the Community (free) plan on its next validation cycle. Requires the `org.manage_billing` permission.
+Deactivate a license key, revoking access for the associated self-hosted instance. The instance falls back to the Starter plan limits at its next license sync, every 6 hours, for a hex key and for a JWT issued from it. Requires the `org.manage_billing` permission.
 
 ## Request
 
@@ -84,5 +84,5 @@ $response = $client->delete(
 ## Usage Notes
 
 - Revocation is **soft delete** — the key record is kept but marked as `active: false`
-- Since JWT licenses are validated offline, a revoked key continues to work until it expires. Generate a new key with a shorter expiration if immediate revocation is needed.
+- A JWT issued from the key carries the key id in its `jti` claim. The instance asks [`POST /api/v1/licensing/jwt-status`](/api-reference/licensing/jwt-status) at its next license sync, within 6 hours, and falls back to the Starter plan limits. An instance that cannot reach the SaaS server keeps the JWT plan until the token expires.
 - Revoked keys cannot be reactivated. Generate a new key instead.

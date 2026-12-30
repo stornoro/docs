@@ -11,6 +11,8 @@ Exports invoices to a CSV (Comma-Separated Values) file. Supports most of the li
 GET /api/v1/invoices/export/csv
 ```
 
+Export needs the Starter plan or higher. On a plan without it the request is refused with `402` and `{"error": "Export is not available on your plan.", "code": "PLAN_LIMIT"}`.
+
 ## Headers
 
 | Name | Type | Required | Description |
@@ -148,6 +150,7 @@ Error bodies are `{"error": "message"}`.
 | Code | Description |
 |------|-------------|
 | `401` | Missing or invalid authentication token |
+| `402` | Export is not available on the plan (`PLAN_LIMIT`, Starter or higher) |
 | `403` | No permission to view invoices |
 | `404` | Company not found |
 

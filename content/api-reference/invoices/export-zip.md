@@ -11,6 +11,8 @@ Queues the creation of a ZIP archive with the XML, signature and PDF files of th
 POST /api/v1/invoices/export/zip
 ```
 
+Export needs the Starter plan or higher. On a plan without it the request is refused with `402` and `{"error": "Export is not available on your plan.", "code": "PLAN_LIMIT"}`.
+
 ## Headers
 
 | Name | Type | Required | Description |
@@ -121,6 +123,7 @@ Error bodies are `{"error": "message"}`.
 |------|-------------|
 | `400` | `ids` is missing or empty, or contains more than 100 ids |
 | `401` | Missing or invalid authentication token |
+| `402` | Export is not available on the plan (`PLAN_LIMIT`, Starter or higher) |
 | `403` | No permission to view invoices |
 | `404` | Company not found |
 
